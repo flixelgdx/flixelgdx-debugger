@@ -4,9 +4,6 @@ A desktop app for inspecting a running FlixelGDX game: live performance stats, l
 tree and inspector, a live map of the camera view, textures, a console, save data, and any panel a game
 developer builds.
 
-> **Status: in progress.** The app window works: dockable panels, a list of connected games, and a generic
-> renderer that draws every panel the game builds.
-
 The app has no panels of its own. The game builds every panel, the built-in ones included, out of widgets
 (rows, columns, grids, tabs, labels, buttons, checkboxes, dropdowns, text boxes, number fields, sliders,
 tables, trees, property grids, graphs, canvases, and more) and runs all of their logic. The app draws the
