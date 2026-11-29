@@ -199,7 +199,7 @@ public sealed partial class GamePanelViewModel : ObservableObject
       StatusText = _session switch
       {
         null => "No game is connected.",
-        { State: SessionState.Closed } => "The game disconnected.",
+        { State: SessionState.Closed } => "The game disconnected before it sent this panel.",
         _ when state is null => "The connected game has no panel with this id.",
         _ => "Waiting for the game to send this panel...",
       };
