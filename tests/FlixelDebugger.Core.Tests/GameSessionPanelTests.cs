@@ -141,6 +141,56 @@ public class GameSessionPanelTests
   }
 
   [Fact(Timeout = 15000)]
+  public async Task ClosingAPanelAfterTheGameDisconnectedKeepsItsLastTree()
+  {
+    var (server, game, session) = await ConnectAsync();
+    await using (server)
+    await using (game)
+    {
+      await game.SendAsync(new PanelList([
+          new PanelInfo(0, "save", "Save", PanelDock.Center, true),
+      ]));
+      await Deadline.UntilAsync(() => session.Panels.Count == 1);
+      Assert.True(session.TryGetPanel("save", out var save));
+      var token = Deadline.Token();
+      Assert.True(await session.SetPanelOpenAsync("save", "ui", true, token));
+      await game.SendAsync(new PanelTree(0, Tree()));
+      await Deadline.UntilAsync(() => save.HasTree);
+
+      await game.CloseAsync();
+      await Deadline.UntilAsync(() => session.State == SessionState.Closed);
+
+      // The app lets go of a panel when its tab is hidden, for example when the person opens
+      // another tab. The game cannot send the panel again, so its last tree must stay.
+      await session.SetPanelOpenAsync("save", "ui", false, token);
+      Assert.True(save.HasTree);
+      Assert.Equal("a", save.Snapshot()!.Children[0].Get(WidgetProp.Text)!.AsString());
+    }
+  }
+
+  [Fact(Timeout = 15000)]
+  public async Task ClosingAPanelWhileTheGameIsConnectedForgetsItsTree()
+  {
+    var (server, game, session) = await ConnectAsync();
+    await using (server)
+    await using (game)
+    {
+      await game.SendAsync(new PanelList([
+          new PanelInfo(0, "save", "Save", PanelDock.Center, true),
+      ]));
+      await Deadline.UntilAsync(() => session.Panels.Count == 1);
+      Assert.True(session.TryGetPanel("save", out var save));
+      var token = Deadline.Token();
+      Assert.True(await session.SetPanelOpenAsync("save", "ui", true, token));
+      await game.SendAsync(new PanelTree(0, Tree()));
+      await Deadline.UntilAsync(() => save.HasTree);
+
+      Assert.True(await session.SetPanelOpenAsync("save", "ui", false, token));
+      Assert.False(save.HasTree);
+    }
+  }
+
+  [Fact(Timeout = 15000)]
   public async Task UnknownPanelsAreRefusedAndTheirMessagesIgnored()
   {
     var (server, game, session) = await ConnectAsync();

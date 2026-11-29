@@ -563,6 +563,11 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   /// The choice survives new panel lists, and the session opens the panel again by itself when
   /// the game sends one.
   /// </para>
+  /// <para>
+  /// Closing a panel forgets its widgets, because the game sends a whole new tree when it opens
+  /// again. Once the game has disconnected, closing keeps the last tree instead, so the panel can
+  /// still be read after the game closed or crashed.
+  /// </para>
   /// </remarks>
   /// <param name="panelId">The panel id.</param>
   /// <param name="owner">Who holds the panel open, for example <c>ui</c> or <c>mcp</c>.</param>
@@ -587,7 +592,9 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
       return Task.FromResult(true);
     }
 
-    if (!open)
+    // A disconnected game can never send the panel again, so its last tree is all that is left
+    // to show. Only a live game gets a fresh tree the next time the panel opens.
+    if (!open && State != SessionState.Closed)
     {
       panel.ClearTree();
     }
