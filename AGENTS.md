@@ -51,20 +51,25 @@ When explaining code or introducing patterns:
 
 ## Architecture and scope
 
-The solution (`FlixelDebugger.slnx`) has three layers. Each one only depends on the layers below it:
+The solution (`FlixelDebugger.slnx`) has four projects in `src/`. Each one only depends on the layers below it:
 
 1. **`FlixelDebugger.Protocol`**: reads and writes the binary wire format (messages, widget trees, feed payloads,
    actions, values). No dependencies on Core, the app, or any UI library.
 2. **`FlixelDebugger.Core`**: the WebSocket server, game sessions, feed and panel state, stored data (logs, stats history,
    scene tree), settings, and the `adb` helper. It depends on Protocol only, and must stay **UI-free** so it can be
    tested without Avalonia.
-3. **`FlixelDebugger.App`**: the Avalonia app. MVVM with CommunityToolkit.Mvvm: ViewModels in `ViewModels/`, views
+3. **`FlixelDebugger.Mcp`**: the built-in MCP server that lets AI agents debug connected games (an ASP.NET Core
+   host on the loopback address, its tools in `Tools/`, and helpers in `Support/`). It depends on Core only and,
+   like Core, must stay UI-free.
+4. **`FlixelDebugger.App`**: the Avalonia app. It depends on Protocol, Core, and Mcp, and starts and stops the
+   MCP server. MVVM with CommunityToolkit.Mvvm: ViewModels in `ViewModels/`, views
    (`.axaml`) in `Views/`, docking and the panel registry in `Panels/`, the widget renderer in `Widgets/`, and
    platform services behind interfaces in `Services/`.
 
 Rules that follow from this:
 
-- Keep protocol details in Protocol, logic that does not need a UI in Core, and only presentation in App.
+- Keep protocol details in Protocol, logic that does not need a UI in Core, agent tools in Mcp, and only
+  presentation in App.
 - ViewModels must not touch Avalonia controls directly. Go through the service interfaces (`IUiScheduler`,
   `IDialogService`, `INotificationService`, `ISettingsStore`, `IAdbClient`) so they stay testable with fakes.
 - Unknown messages, panels, and actions must decode to their `Unknown*` types instead of throwing, so a newer game
