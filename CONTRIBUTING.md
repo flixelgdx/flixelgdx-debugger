@@ -3,6 +3,10 @@
 Thanks for helping with the FlixelGDX Debugger! This page lists the conventions the project follows.
 The build enforces most of them, so you will find out quickly if something is off.
 
+For the build steps see [COMPILING.md](COMPILING.md), and for how the code is organized see
+[ARCHITECTURE.md](ARCHITECTURE.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md),
+and project decisions follow [GOVERNANCE.md](GOVERNANCE.md).
+
 ## Setup
 
 1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download).

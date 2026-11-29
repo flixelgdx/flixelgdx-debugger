@@ -292,6 +292,12 @@ exact values each file encodes. They are copied from the framework repository
 (`flixelgdx-test/src/test/resources/org/flixelgdx/debug/remote/fixtures/`). **When the protocol changes,
 re-copy the whole folder** and update the tests. See the tests project's `README.md` for details.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions, [COMPILING.md](COMPILING.md) for build steps, and
+[ARCHITECTURE.md](ARCHITECTURE.md) for how the code is organized. Everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md), and decisions follow [GOVERNANCE.md](GOVERNANCE.md).
+
 ## License
 
 [MIT](LICENSE). Copyright (c) 2026 stringdotjar.
