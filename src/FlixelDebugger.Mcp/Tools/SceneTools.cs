@@ -36,8 +36,8 @@ namespace FlixelDebugger.Mcp.Tools;
 /// Tools that walk the scene tree and read or edit one object's properties.
 /// </summary>
 /// <remarks>
-/// The inspector's selection lives in the game, so <c>inspect</c> and <c>set_property</c> change
-/// the object the person sees selected in the Inspector panel too.
+/// The properties feed's selection lives in the game, so <c>inspect</c> and
+/// <c>set_property</c> change the object the person sees selected in the Properties panel too.
 /// </remarks>
 [McpServerToolType]
 internal sealed class SceneTools(ToolContext ctx)
@@ -146,10 +146,10 @@ internal sealed class SceneTools(ToolContext ctx)
 
   [McpServerTool(Name = "inspect", ReadOnly = true)]
   [Description(
-      "Selects one object in the game's inspector and returns its properties, grouped by " +
+      "Selects one object in the game's properties feed and returns its properties, grouped by " +
       "section (the object's class and its base classes). Each property has a name, value, " +
       "kind, and whether it is editable. This also changes the selection the person sees in " +
-      "the Inspector panel.")]
+      "the Properties panel.")]
   public async Task<string> Inspect(
       [Description(
           "The object: a numeric id (preferred) or a scene path like state.3.0. A number or " +
@@ -187,10 +187,10 @@ internal sealed class SceneTools(ToolContext ctx)
 
   [McpServerTool(Name = "set_property")]
   [Description(
-      "Edits one property of a game object, like typing into the Inspector panel, and returns " +
+      "Edits one property of a game object, like typing into the Properties panel, and returns " +
       "the value the game reports afterwards. Use inspect first to see property names and " +
       "which are editable. The value is parsed by the property's kind (bool: true or false; " +
-      "numbers: plain digits; string: any text). This also changes the person's inspector " +
+      "numbers: plain digits; string: any text). This also changes the person's properties feed " +
       "selection.")]
   public async Task<string> SetProperty(
       [Description(
@@ -227,15 +227,15 @@ internal sealed class SceneTools(ToolContext ctx)
     var expected = ValueFormat.EditText(parsed);
     var after = await ToolContext.ActAsync(
         game,
-        BuiltInFeeds.Inspector,
+        BuiltInFeeds.Properties,
         () => game.SetPropertyAsync(
             id, (ushort)sectionIndex, (ushort)rowIndex, parsed, cancellationToken),
-        p => p is InspectorStatePayload s && s.SelectedId == id &&
+        p => p is PropertiesStatePayload s && s.SelectedId == id &&
             Matches(s, sectionIndex, rowIndex, expected),
-        cancellationToken: cancellationToken).ConfigureAwait(false) as InspectorStatePayload;
+        cancellationToken: cancellationToken).ConfigureAwait(false) as PropertiesStatePayload;
 
     // When the game did not report the new value in time, fall back to the latest state it sent.
-    var latest = after ?? game.Inspector;
+    var latest = after ?? game.Properties;
     var current = latest is not null && latest.SelectedId == id
         ? ValueFormat.EditText(latest.Sections[sectionIndex].Properties[rowIndex].Value)
         : ValueFormat.EditText(row.Value);
@@ -250,12 +250,13 @@ internal sealed class SceneTools(ToolContext ctx)
     });
   }
 
-  private static bool Matches(InspectorStatePayload state, int section, int row, string expected) =>
+  private static bool Matches(
+      PropertiesStatePayload state, int section, int row, string expected) =>
       section < state.Sections.Count && row < state.Sections[section].Properties.Count &&
       ValueFormat.EditText(state.Sections[section].Properties[row].Value) == expected;
 
   private static (int Section, int Row) FindRow(
-      InspectorStatePayload state, string? section, string property)
+      PropertiesStatePayload state, string? section, string property)
   {
     var hits = new List<(int Section, int Row)>();
     for (var s = 0; s < state.Sections.Count; s++)
@@ -300,9 +301,9 @@ internal sealed class SceneTools(ToolContext ctx)
         $"No property '{property}' on this object. Properties: {string.Join(", ", names)}");
   }
 
-  // Selects an object and returns its inspector state, waiting for the game's answer. When the
+  // Selects an object and returns its properties state, waiting for the game's answer. When the
   // object is already selected, the latest state is used because the game only resends on change.
-  private static async Task<InspectorStatePayload> SelectAsync(
+  private static async Task<PropertiesStatePayload> SelectAsync(
       GameSession game, string target, CancellationToken cancellationToken)
   {
     if (string.IsNullOrWhiteSpace(target))
@@ -312,23 +313,23 @@ internal sealed class SceneTools(ToolContext ctx)
 
     var byId = SceneAddress.TryParseId(target, out var id);
     var path = target.Trim();
-    bool IsTarget(InspectorStatePayload s) =>
+    bool IsTarget(PropertiesStatePayload s) =>
         byId ? s.SelectedId == id : string.Equals(s.Path, path, StringComparison.Ordinal);
 
-    if (game.Inspector is { } current && IsTarget(current))
+    if (game.Properties is { } current && IsTarget(current))
     {
       return current;
     }
 
     var state = await ToolContext.ActAsync(
         game,
-        BuiltInFeeds.Inspector,
+        BuiltInFeeds.Properties,
         () => byId
             ? game.SelectAsync(id, cancellationToken)
             : game.SelectPathAsync(path, cancellationToken),
-        p => p is InspectorStatePayload s && IsTarget(s),
+        p => p is PropertiesStatePayload s && IsTarget(s),
         _selectTimeout,
-        cancellationToken).ConfigureAwait(false) as InspectorStatePayload;
+        cancellationToken).ConfigureAwait(false) as PropertiesStatePayload;
     return state ?? throw new McpException(
         $"The game did not select '{target}'. The object may not exist (any more); call " +
         "get_scene to see the current ids and paths.");

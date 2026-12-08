@@ -29,7 +29,7 @@ namespace FlixelDebugger.Protocol;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Inspector rows, watches, trackers and custom panels all share this one encoding. Think of it as
+/// Properties rows, watches, trackers and custom panels all share this one encoding. Think of it as
 /// a labeled box: the label says what is inside (a bool, an int, text...), and the box holds
 /// exactly that. Create one with a <c>From...</c> method and read it back with the matching
 /// <c>As...</c> method, which throws <see cref="InvalidOperationException"/> if the label does not

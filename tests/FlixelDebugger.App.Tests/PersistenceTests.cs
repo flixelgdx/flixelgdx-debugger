@@ -48,7 +48,7 @@ public class PersistenceTests
   public void RestoringBringsBackTheSavedLayoutAndVisibilityOnTheNextLaunch()
   {
     var first = new Harness();
-    first.Layout.SetVisible("inspector", false);
+    first.Layout.SetVisible("properties", false);
     first.Layout.SetVisible("stats", false);
     first.Main.SaveLayout();
 
@@ -61,10 +61,10 @@ public class PersistenceTests
 
     second.Main.RestoreLayout();
 
-    Assert.False(second.Layout.IsVisible("inspector"));
+    Assert.False(second.Layout.IsVisible("properties"));
     Assert.False(second.Layout.IsVisible("stats"));
     Assert.True(second.Layout.IsVisible("scene"));
-    Assert.False(second.Main.PanelItems.Single(i => i.Id == "inspector").IsVisible);
+    Assert.False(second.Main.PanelItems.Single(i => i.Id == "properties").IsVisible);
     Assert.True(second.Main.PanelItems.Single(i => i.Id == "scene").IsVisible);
   }
 

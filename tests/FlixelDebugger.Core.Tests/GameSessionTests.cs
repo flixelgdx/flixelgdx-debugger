@@ -241,7 +241,7 @@ public class GameSessionTests
           (2, "controls", FeedKind.Controls),
           (3, "console", FeedKind.Console),
           (4, "scene", FeedKind.Scene),
-          (5, "inspector", FeedKind.Inspector),
+          (5, "properties", FeedKind.Properties),
           (6, "textures", FeedKind.Textures),
           (7, "save", FeedKind.Save),
           (8, "viewport", FeedKind.Viewport)));
@@ -275,16 +275,16 @@ public class GameSessionTests
       await game.SendAsync(
           new FeedData(
               5,
-              new InspectorStatePayload(
+              new PropertiesStatePayload(
                   2,
                   "state.0",
-                  [new InspectorSection(
+                  [new PropertiesSection(
                       "Sprite",
                       "Sprite",
                       [new PropertyRow("x", PropertyValue.FromFloat(3), true)])],
                   true)));
       await game.SendAsync(
-          new FeedData(5, new InspectorThumbnailPayload(2, 4, 4, new byte[] { 1, 2, 3 })));
+          new FeedData(5, new PropertiesThumbnailPayload(2, 4, 4, new byte[] { 1, 2, 3 })));
       await game.SendAsync(new FeedData(6, new TexturesListPayload(
           [new TextureEntry(1, "a.png", 8, 8, "RGBA8", 256, 1, false),
               new TextureEntry(2, "b.png", 8, 8, "RGBA8", 256, 1, false)],
@@ -327,9 +327,9 @@ public class GameSessionTests
       Assert.Equal("done", session.ConsoleResult!.Message);
       Assert.Equal(2, session.Scene.Nodes.Count);
       Assert.Equal(2, Assert.Single(session.Scene.GetChildren(1)).Id);
-      Assert.Equal("state.0", session.Inspector!.Path);
-      Assert.True(session.InspectorThumbnails.TryGet(2, out var inspectorThumb));
-      Assert.Equal([1, 2, 3], inspectorThumb.Png.ToArray());
+      Assert.Equal("state.0", session.Properties!.Path);
+      Assert.True(session.PropertiesThumbnails.TryGet(2, out var propertiesThumb));
+      Assert.Equal([1, 2, 3], propertiesThumb.Png.ToArray());
       Assert.Equal(2, session.Textures!.TextureCount);
       Assert.True(session.TextureThumbnails.TryGet(1, out var textureThumb));
       Assert.Equal([9], textureThumb.Png.ToArray());
@@ -412,7 +412,7 @@ public class GameSessionTests
       await game.SendAsync(ListOf(
           (3, "controls", FeedKind.Controls),
           (7, "console", FeedKind.Console),
-          (9, "inspector", FeedKind.Inspector),
+          (9, "properties", FeedKind.Properties),
           (4, "textures", FeedKind.Textures),
           (5, "save", FeedKind.Save),
           (6, "scene", FeedKind.Scene),

@@ -38,7 +38,7 @@ namespace FlixelDebugger.App.Tests;
 public class PanelVisibilitySyncTests
 {
   private static readonly string[] _middleGroup =
-      ["scene", "viewport", "inspector", "textures", "save"];
+      ["scene", "viewport", "properties", "textures", "save"];
 
   private static IEnumerable<IDockable> Walk(IDockable dockable)
   {
@@ -100,7 +100,7 @@ public class PanelVisibilitySyncTests
 
     Assert.True(Item(h.Main, "scene").IsVisible);
     Assert.False(Item(h.Main, "viewport").IsVisible);
-    Assert.False(Item(h.Main, "inspector").IsVisible);
+    Assert.False(Item(h.Main, "properties").IsVisible);
     Assert.False(Item(h.Main, "textures").IsVisible);
     Assert.False(Item(h.Main, "save").IsVisible);
     AssertMenuMatchesScreen(h);
@@ -111,10 +111,10 @@ public class PanelVisibilitySyncTests
   {
     var h = new Harness();
 
-    Click(h.Main, "inspector");
+    Click(h.Main, "properties");
 
-    Assert.True(OnScreen(h.Layout, "inspector"));
-    Assert.True(Item(h.Main, "inspector").IsVisible);
+    Assert.True(OnScreen(h.Layout, "properties"));
+    Assert.True(Item(h.Main, "properties").IsVisible);
     Assert.False(Item(h.Main, "scene").IsVisible);
     AssertMenuMatchesScreen(h);
   }
@@ -131,7 +131,7 @@ public class PanelVisibilitySyncTests
     AssertMenuMatchesScreen(h);
     Assert.Contains(
         h.Main.PanelItems,
-        i => i.IsVisible && i.Id is "viewport" or "inspector" or "textures" or "save");
+        i => i.IsVisible && i.Id is "viewport" or "properties" or "textures" or "save");
   }
 
   [Fact]
@@ -201,15 +201,15 @@ public class PanelVisibilitySyncTests
     _ = h.Main;
     var game = h.Connect();
 
-    game.Request(new AppRequest(AppRequestKind.ShowPanel, "inspector", Tone.Normal, string.Empty));
-    Assert.True(OnScreen(h.Layout, "inspector"));
-    Assert.True(Item(h.Main, "inspector").IsVisible);
+    game.Request(new AppRequest(AppRequestKind.ShowPanel, "properties", Tone.Normal, string.Empty));
+    Assert.True(OnScreen(h.Layout, "properties"));
+    Assert.True(Item(h.Main, "properties").IsVisible);
     AssertMenuMatchesScreen(h);
 
-    game.Request(new AppRequest(AppRequestKind.HidePanel, "inspector", Tone.Normal, string.Empty));
-    Assert.False(h.Layout.IsOpen("inspector"));
-    Assert.False(Item(h.Main, "inspector").IsVisible);
-    Assert.False(game.IsOpen("inspector"));
+    game.Request(new AppRequest(AppRequestKind.HidePanel, "properties", Tone.Normal, string.Empty));
+    Assert.False(h.Layout.IsOpen("properties"));
+    Assert.False(Item(h.Main, "properties").IsVisible);
+    Assert.False(game.IsOpen("properties"));
     AssertMenuMatchesScreen(h);
 
     CloseTab(h.Layout, "stats");
@@ -280,7 +280,7 @@ public class PanelVisibilitySyncTests
 
     var saved = h.Settings.Current.PanelVisibility;
     Assert.False(saved["stats"]);
-    Assert.True(saved["inspector"]);
+    Assert.True(saved["properties"]);
     Assert.True(saved["scene"]);
   }
 
@@ -289,13 +289,13 @@ public class PanelVisibilitySyncTests
   {
     var h = new Harness();
     _ = h.Main;
-    CloseTab(h.Layout, "inspector");
-    Assert.False(Item(h.Main, "inspector").IsVisible);
+    CloseTab(h.Layout, "properties");
+    Assert.False(Item(h.Main, "properties").IsVisible);
 
-    Assert.True(h.Layout.Reveal("inspector"));
+    Assert.True(h.Layout.Reveal("properties"));
 
-    Assert.True(OnScreen(h.Layout, "inspector"));
-    Assert.True(Item(h.Main, "inspector").IsVisible);
+    Assert.True(OnScreen(h.Layout, "properties"));
+    Assert.True(Item(h.Main, "properties").IsVisible);
     AssertMenuMatchesScreen(h);
   }
 
@@ -399,12 +399,12 @@ public class DebugMenuWindowTests
               items.Single(m => (string?)m.Header == title).IsChecked,
               h.Layout.IsVisible(title.ToLowerInvariant()));
 
-          var start = Read("Inspector");
+          var start = Read("Properties");
 
-          // The Inspector tab sits behind Scene, so one click on its item must bring it to the
+          // The Properties tab sits behind Scene, so one click on its item must bring it to the
           // front.
-          ClickMenuItem(window, menu, items.Single(m => (string?)m.Header == "Inspector"));
-          var afterFirstClick = Read("Inspector");
+          ClickMenuItem(window, menu, items.Single(m => (string?)m.Header == "Properties"));
+          var afterFirstClick = Read("Properties");
 
           // Close Stats with its X button, and the check mark must clear.
           var close = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window)

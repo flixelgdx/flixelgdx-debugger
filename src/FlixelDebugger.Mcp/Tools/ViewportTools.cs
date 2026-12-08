@@ -102,8 +102,8 @@ internal sealed class ViewportTools(ToolContext ctx)
 
   [McpServerTool(Name = "viewport_pick")]
   [Description(
-      "Selects the topmost object whose hitbox contains a point of the view, in the inspector " +
-      "(like Alt + Click), and returns it. Clears the selection when nothing is there. Use " +
+      "Selects the topmost object whose hitbox contains a point of the view, in the properties " +
+      "feed (like Alt + Click), and returns it. Clears the selection when nothing is there. Use " +
       "get_viewport for coordinates.")]
   public async Task<string> ViewportPick(
       [Description("The x position in view units.")] float x,

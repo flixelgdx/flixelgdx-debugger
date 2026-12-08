@@ -84,7 +84,7 @@ public class DockPanelLayoutTests
     Assert.Equal(["trackers"], GroupOf(root, "trackers").VisibleDockables!.Select(d => d.Id));
     Assert.Equal(["console"], GroupOf(root, "console").VisibleDockables!.Select(d => d.Id));
     Assert.Equal(
-        ["scene", "viewport", "inspector", "textures", "save"],
+        ["scene", "viewport", "properties", "textures", "save"],
         GroupOf(root, "scene").VisibleDockables!.Select(d => d.Id));
     Assert.Same(GroupOf(root, "scene"), GroupOf(root, "save"));
   }
@@ -105,12 +105,12 @@ public class DockPanelLayoutTests
   public void RevealMakesTheTabTheActiveOneOfItsGroup()
   {
     var h = new Harness();
-    var group = GroupOf(h.Layout.Root!, "inspector");
+    var group = GroupOf(h.Layout.Root!, "properties");
     Assert.Equal("scene", group.ActiveDockable!.Id);
 
-    Assert.True(h.Layout.Reveal("inspector"));
+    Assert.True(h.Layout.Reveal("properties"));
 
-    Assert.Equal("inspector", group.ActiveDockable!.Id);
+    Assert.Equal("properties", group.ActiveDockable!.Id);
     Assert.False(h.Layout.Reveal("missing"));
   }
 
@@ -118,13 +118,13 @@ public class DockPanelLayoutTests
   public void RevealShowsAHiddenPanelAgain()
   {
     var h = new Harness();
-    h.Layout.SetVisible("inspector", false);
-    Assert.False(h.Layout.IsVisible("inspector"));
+    h.Layout.SetVisible("properties", false);
+    Assert.False(h.Layout.IsVisible("properties"));
 
-    Assert.True(h.Layout.Reveal("inspector"));
+    Assert.True(h.Layout.Reveal("properties"));
 
-    Assert.True(h.Layout.IsVisible("inspector"));
-    Assert.Equal("inspector", GroupOf(h.Layout.Root!, "inspector").ActiveDockable!.Id);
+    Assert.True(h.Layout.IsVisible("properties"));
+    Assert.Equal("properties", GroupOf(h.Layout.Root!, "properties").ActiveDockable!.Id);
   }
 
   [Fact]
@@ -135,28 +135,28 @@ public class DockPanelLayoutTests
     var events = new List<(string, bool)>();
     layout.VisibilityChanged += (_, e) => events.Add((e.PanelId, e.Visible));
 
-    Assert.True(layout.SetVisible("inspector", false));
-    Assert.False(layout.IsVisible("inspector"));
-    Assert.DoesNotContain("inspector", VisibleIds(layout.Root!));
+    Assert.True(layout.SetVisible("properties", false));
+    Assert.False(layout.IsVisible("properties"));
+    Assert.DoesNotContain("properties", VisibleIds(layout.Root!));
 
-    Assert.True(layout.SetVisible("inspector", true));
-    Assert.True(layout.IsVisible("inspector"));
-    Assert.Contains("inspector", VisibleIds(layout.Root!));
-    Assert.Contains(("inspector", false), events);
-    Assert.Contains(("inspector", true), events);
+    Assert.True(layout.SetVisible("properties", true));
+    Assert.True(layout.IsVisible("properties"));
+    Assert.Contains("properties", VisibleIds(layout.Root!));
+    Assert.Contains(("properties", false), events);
+    Assert.Contains(("properties", true), events);
   }
 
   [Fact]
   public void ATabBehindAnotherOneIsOpenButNotVisibleUntilShown()
   {
     var layout = new Harness().Layout;
-    Assert.True(layout.IsOpen("inspector"));
-    Assert.False(layout.IsVisible("inspector"));
+    Assert.True(layout.IsOpen("properties"));
+    Assert.False(layout.IsVisible("properties"));
     Assert.True(layout.IsVisible("scene"));
 
-    Assert.True(layout.SetVisible("inspector", true));
+    Assert.True(layout.SetVisible("properties", true));
 
-    Assert.True(layout.IsVisible("inspector"));
+    Assert.True(layout.IsVisible("properties"));
     Assert.False(layout.IsVisible("scene"));
     Assert.True(layout.IsOpen("scene"));
   }
@@ -453,7 +453,7 @@ public class DockPanelLayoutTests
     var root = new Harness().Layout.Root!;
     var middle = GroupOf(root, "scene");
     var before = middle.VisibleDockables!.Select(d => d.Id).ToArray();
-    var tool = Walk(root).OfType<PanelTool>().Single(t => t.Id == "inspector");
+    var tool = Walk(root).OfType<PanelTool>().Single(t => t.Id == "properties");
 
     root.Factory!.DockAsDocument(tool);
 

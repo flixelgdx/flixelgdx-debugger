@@ -57,7 +57,7 @@ namespace FlixelDebugger.Mcp;
 /// </para>
 /// <para>
 /// The endpoint is <c>http://127.0.0.1:port/mcp</c> (Streamable HTTP). There are two kinds of
-/// tools. Typed tools (scene, inspector, save, input, and more) read the feeds each
+/// tools. Typed tools (scene, properties, save, input, and more) read the feeds each
 /// <see cref="GameSession"/> holds; the host turns <see cref="DebugServer.FeedsWanted"/> on while
 /// it runs, so games send that data only while agents can use it. Panel tools read and use any
 /// panel the game built, custom ones included, exactly as a person would in the app. The SDK finds
@@ -439,7 +439,7 @@ public sealed class McpHost : IAsyncDisposable
 
     if (after)
     {
-      return game.Inspector is { SelectedId: >= 0 } selected ? selected.SelectedId : null;
+      return game.Properties is { SelectedId: >= 0 } selected ? selected.SelectedId : null;
     }
 
     if (args is null)

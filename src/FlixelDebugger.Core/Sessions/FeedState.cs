@@ -37,7 +37,7 @@ namespace FlixelDebugger.Core.Sessions;
 /// </para>
 /// <para>
 /// <see cref="Payload"/> is the newest payload of any kind the feed sent. Feeds that send several
-/// kinds (console, inspector, textures) have their own typed properties on
+/// kinds (console, properties, textures) have their own typed properties on
 /// <see cref="GameSession"/>, which keep the latest payload of each kind. All members are safe to
 /// read from any thread.
 /// </para>

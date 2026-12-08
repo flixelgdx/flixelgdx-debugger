@@ -29,7 +29,7 @@ namespace FlixelDebugger.Protocol.Feeds;
 /// </summary>
 /// <remarks>
 /// Payloads never include the message type byte or the feed index. Feeds with more than one
-/// payload kind (textures, console, inspector, and capture) start every payload with a subtype
+/// payload kind (textures, console, properties, and capture) start every payload with a subtype
 /// byte, and the matching <c>Write</c> method writes it too. Subtypes this library does not know
 /// decode to <see cref="UnknownPayload"/>, as the protocol requires.
 /// </remarks>
@@ -112,13 +112,13 @@ public abstract record FeedPayload
           };
         }
 
-      case FeedKind.Inspector:
+      case FeedKind.Properties:
         {
           var start = reader;
           return reader.ReadU8() switch
           {
-            Subtypes.Inspector.State => InspectorStatePayload.Read(ref reader),
-            Subtypes.Inspector.Thumbnail => InspectorThumbnailPayload.Read(ref reader),
+            Subtypes.Properties.State => PropertiesStatePayload.Read(ref reader),
+            Subtypes.Properties.Thumbnail => PropertiesThumbnailPayload.Read(ref reader),
             _ => new UnknownPayload(kind, start.ReadRemaining().ToArray()),
           };
         }

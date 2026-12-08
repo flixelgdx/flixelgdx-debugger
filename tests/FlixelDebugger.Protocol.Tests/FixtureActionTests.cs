@@ -96,39 +96,39 @@ public class FixtureActionTests
       Fixture.Action<SceneRequestTreeAction>("action_scene_request_tree", 7, A.Scene.RequestTree);
 
   [Fact]
-  public void ActionInspectorSelect()
+  public void ActionPropertiesSelect()
   {
-    var action = Fixture.Action<InspectorSelectAction>(
-        "action_inspector_select", 8, A.Inspector.Select);
+    var action = Fixture.Action<PropertiesSelectAction>(
+        "action_properties_select", 8, A.Properties.Select);
     Assert.Equal(2, action.Id);
   }
 
   [Fact]
-  public void ActionInspectorSelectPath()
+  public void ActionPropertiesSelectPath()
   {
-    var action = Fixture.Action<InspectorSelectPathAction>(
-        "action_inspector_select_path", 8, A.Inspector.SelectPath);
+    var action = Fixture.Action<PropertiesSelectPathAction>(
+        "action_properties_select_path", 8, A.Properties.SelectPath);
     Assert.Equal("play/player", action.Path);
   }
 
   [Fact]
-  public void ActionInspectorSelectParent() =>
-      Fixture.Action<InspectorSelectParentAction>(
-          "action_inspector_select_parent", 8, A.Inspector.SelectParent);
+  public void ActionPropertiesSelectParent() =>
+      Fixture.Action<PropertiesSelectParentAction>(
+          "action_properties_select_parent", 8, A.Properties.SelectParent);
 
   [Fact]
-  public void ActionInspectorClear() =>
-      Fixture.Action<InspectorClearAction>("action_inspector_clear", 8, A.Inspector.Clear);
+  public void ActionPropertiesClear() =>
+      Fixture.Action<PropertiesClearAction>("action_properties_clear", 8, A.Properties.Clear);
 
   [Fact]
-  public void ActionInspectorGoTo() =>
-      Fixture.Action<InspectorGoToAction>("action_inspector_go_to", 8, A.Inspector.GoTo);
+  public void ActionPropertiesGoTo() =>
+      Fixture.Action<PropertiesGoToAction>("action_properties_go_to", 8, A.Properties.GoTo);
 
   [Fact]
-  public void ActionInspectorSetProperty()
+  public void ActionPropertiesSetProperty()
   {
-    var action = Fixture.Action<InspectorSetPropertyAction>(
-        "action_inspector_set_property", 8, A.Inspector.SetProperty);
+    var action = Fixture.Action<PropertiesSetPropertyAction>(
+        "action_properties_set_property", 8, A.Properties.SetProperty);
     Assert.Equal(2, action.Id);
     Assert.Equal(0, action.SectionIndex);
     Assert.Equal(0, action.PropertyIndex);
@@ -136,10 +136,10 @@ public class FixtureActionTests
   }
 
   [Fact]
-  public void ActionInspectorRequestThumbnail()
+  public void ActionPropertiesRequestThumbnail()
   {
-    var action = Fixture.Action<InspectorRequestThumbnailAction>(
-        "action_inspector_request_thumbnail", 8, A.Inspector.RequestThumbnail);
+    var action = Fixture.Action<PropertiesRequestThumbnailAction>(
+        "action_properties_request_thumbnail", 8, A.Properties.RequestThumbnail);
     Assert.Equal(2, action.Id);
   }
 

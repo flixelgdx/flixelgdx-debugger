@@ -68,7 +68,7 @@ public class FixtureMessageTests
                 new(5, "controls", FeedKind.Controls),
                 new(6, "console", FeedKind.Console),
                 new(7, "scene", FeedKind.Scene),
-                new(8, "inspector", FeedKind.Inspector),
+                new(8, "properties", FeedKind.Properties),
                 new(9, "save", FeedKind.Save),
                 new(10, "viewport", FeedKind.Viewport),
                 new(11, "capture", FeedKind.Capture),
@@ -107,7 +107,7 @@ public class FixtureMessageTests
   {
     var show = Fixture.Message<AppRequest>("msg_app_request_show_panel");
     Assert.Equal(AppRequestKind.ShowPanel, show.Request);
-    Assert.Equal("inspector", show.PanelId);
+    Assert.Equal("properties", show.PanelId);
     var hide = Fixture.Message<AppRequest>("msg_app_request_hide_panel");
     Assert.Equal(AppRequestKind.HidePanel, hide.Request);
     Assert.Equal("trackers", hide.PanelId);

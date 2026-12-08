@@ -56,7 +56,7 @@ public sealed class PanelVisibilityChangedEventArgs(string panelId, bool visible
 /// <b>visible</b> when it is open and is also the tab in front in its group, which is what the
 /// person actually sees. Several panels can share a group (the middle group usually holds the
 /// scene,
-/// the viewport, the inspector, and more), so an open panel can sit behind another tab. The Debug
+/// the viewport, the properties, and more), so an open panel can sit behind another tab. The Debug
 /// menu
 /// check marks follow <see cref="IsVisible"/>, and the saved settings follow <see cref="IsOpen"/>,
 /// because a tab behind another one must still come back after a restart.

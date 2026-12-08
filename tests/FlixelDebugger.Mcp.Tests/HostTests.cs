@@ -137,8 +137,8 @@ public class HostTests
     await using var setup = await McpSetup.StartAsync("my-agent");
     await using var game = await ScriptedGame.ConnectAsync(setup.Server);
     var session = await setup.Server.NextConnectedAsync();
-    await game.Data(ScriptedGame.Inspector, new InspectorStatePayload(3, "state.0", [], false));
-    await Deadline.UntilAsync(() => session.Inspector is not null);
+    await game.Data(ScriptedGame.Properties, new PropertiesStatePayload(3, "state.0", [], false));
+    await Deadline.UntilAsync(() => session.Properties is not null);
     var events = new List<AgentActivityEventArgs>();
     setup.Host.Activity += (_, e) =>
     {
@@ -177,7 +177,8 @@ public class HostTests
     {
       if (action.Action is ViewportPickAction)
       {
-        await game.Data(ScriptedGame.Inspector, new InspectorStatePayload(9, "state.1", [], false));
+        await game.Data(
+            ScriptedGame.Properties, new PropertiesStatePayload(9, "state.1", [], false));
         await game.Data(ScriptedGame.Viewport, new ViewportPayload(
             0, 1, 10f, 10f, 1f, 0f, 0f, false, false, false, 9, [], []));
       }

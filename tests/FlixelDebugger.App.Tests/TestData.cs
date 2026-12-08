@@ -48,14 +48,14 @@ internal static class TestData
   public static PropertyRow Row(string name, PropertyValue value, bool editable = false) =>
       new(name, value, editable);
 
-  public static InspectorSection Section(string type, params PropertyRow[] rows) =>
+  public static PropertiesSection Section(string type, params PropertyRow[] rows) =>
       new(type, type, rows);
 
-  public static InspectorStatePayload Inspector(
+  public static PropertiesStatePayload Properties(
       int id,
       string path = "state.0",
       bool hasTexture = false,
-      params InspectorSection[] sections) =>
+      params PropertiesSection[] sections) =>
       new(id, path, sections, hasTexture);
 
   public static NamedValue Named(string name, PropertyValue value) => new(name, value);
@@ -115,7 +115,7 @@ internal static class TestData
       new(2, "logs", "Logs", PanelDock.Left, true),
       new(3, "scene", "Scene", PanelDock.Center, true),
       new(4, "viewport", "Viewport", PanelDock.Center, true),
-      new(5, "inspector", "Inspector", PanelDock.Center, true),
+      new(5, "properties", "Properties", PanelDock.Center, true),
       new(6, "textures", "Textures", PanelDock.Center, true),
       new(7, "save", "Save", PanelDock.Center, true),
       new(8, "watches", "Watches", PanelDock.Right, true),

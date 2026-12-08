@@ -31,9 +31,9 @@ namespace FlixelDebugger.App.ViewModels;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The inspector and the custom panels share this class. Which editor a row gets depends on its
-/// kind: a checkbox for a bool, a text box for a number or a string, plain text for a read-only
-/// row, and red <c>error: message</c> text for a value the game failed to read.
+/// The properties panel and the custom panels share this class. Which editor a row gets depends on
+/// its kind: a checkbox for a bool, a text box for a number or a string, plain text for a
+/// read-only row, and red <c>error: message</c> text for a value the game failed to read.
 /// </para>
 /// <para>
 /// <b>Editing.</b> A text editor commits when the person presses Enter or leaves the box

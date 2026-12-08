@@ -25,7 +25,7 @@ using Subtypes = FlixelDebugger.Protocol.ProtocolConstants.Subtypes;
 namespace FlixelDebugger.Protocol.Feeds;
 
 /// <summary>
-/// The current selection of the <c>inspector</c> feed (kind 9, subtype 1).
+/// The current selection of the <c>properties</c> feed (kind 9, subtype 1).
 /// </summary>
 /// <param name="SelectedId">The selected object id, or -1 if nothing is selected.</param>
 /// <param name="Path">The path of the selected object.</param>
@@ -33,31 +33,31 @@ namespace FlixelDebugger.Protocol.Feeds;
 /// <param name="HasTexture">
 /// <see langword="true"/> if a thumbnail can be requested for the selection.
 /// </param>
-public sealed record InspectorStatePayload(
+public sealed record PropertiesStatePayload(
     int SelectedId,
     string Path,
-    IReadOnlyList<InspectorSection> Sections,
+    IReadOnlyList<PropertiesSection> Sections,
     bool HasTexture) : FeedPayload
 {
   /// <summary>
-  /// Reads an inspector state payload.
+  /// Reads a properties state payload.
   /// </summary>
   /// <param name="reader">The reader, positioned just after the subtype byte.</param>
   /// <returns>The payload that was read.</returns>
   /// <exception cref="ProtocolException">The message is too short.</exception>
-  public static InspectorStatePayload Read(ref MessageReader reader)
+  public static PropertiesStatePayload Read(ref MessageReader reader)
   {
     var selectedId = reader.ReadI32();
     var path = reader.ReadString();
-    var sections = reader.ReadArray(InspectorSection.Read);
-    return new InspectorStatePayload(selectedId, path, sections, reader.ReadBool());
+    var sections = reader.ReadArray(PropertiesSection.Read);
+    return new PropertiesStatePayload(selectedId, path, sections, reader.ReadBool());
   }
 
   /// <inheritdoc/>
   public override void Write(MessageWriter writer)
   {
     ArgumentNullException.ThrowIfNull(writer);
-    writer.WriteU8(Subtypes.Inspector.State)
+    writer.WriteU8(Subtypes.Properties.State)
         .WriteI32(SelectedId)
         .WriteString(Path)
         .WriteArray(Sections, static (w, section) => section.Write(w))
@@ -71,7 +71,7 @@ public sealed record InspectorStatePayload(
 /// <param name="TypeName">The type name.</param>
 /// <param name="DisplayName">The display name.</param>
 /// <param name="Properties">The properties of this section.</param>
-public sealed record InspectorSection(
+public sealed record PropertiesSection(
     string TypeName, string DisplayName, IReadOnlyList<PropertyRow> Properties)
 {
   /// <summary>
@@ -80,11 +80,11 @@ public sealed record InspectorSection(
   /// <param name="reader">The reader, positioned at the start of the section.</param>
   /// <returns>The section that was read.</returns>
   /// <exception cref="ProtocolException">The message is too short.</exception>
-  public static InspectorSection Read(ref MessageReader reader)
+  public static PropertiesSection Read(ref MessageReader reader)
   {
     var typeName = reader.ReadString();
     var displayName = reader.ReadString();
-    return new InspectorSection(typeName, displayName, reader.ReadArray(PropertyRow.Read));
+    return new PropertiesSection(typeName, displayName, reader.ReadArray(PropertyRow.Read));
   }
 
   /// <summary>
@@ -101,34 +101,34 @@ public sealed record InspectorSection(
 }
 
 /// <summary>
-/// An object thumbnail from the <c>inspector</c> feed (kind 9, subtype 2).
+/// An object thumbnail from the <c>properties</c> feed (kind 9, subtype 2).
 /// </summary>
 /// <param name="Id">The object id.</param>
 /// <param name="Width">The thumbnail width in pixels.</param>
 /// <param name="Height">The thumbnail height in pixels.</param>
 /// <param name="Png">The PNG image bytes.</param>
-public sealed record InspectorThumbnailPayload(
+public sealed record PropertiesThumbnailPayload(
     int Id, int Width, int Height, ReadOnlyMemory<byte> Png) : FeedPayload
 {
   /// <summary>
-  /// Reads an inspector thumbnail payload.
+  /// Reads a properties thumbnail payload.
   /// </summary>
   /// <param name="reader">The reader, positioned just after the subtype byte.</param>
   /// <returns>The payload that was read.</returns>
   /// <exception cref="ProtocolException">The message is too short.</exception>
-  public static InspectorThumbnailPayload Read(ref MessageReader reader)
+  public static PropertiesThumbnailPayload Read(ref MessageReader reader)
   {
     var id = reader.ReadI32();
     var width = reader.ReadI32();
     var height = reader.ReadI32();
-    return new InspectorThumbnailPayload(id, width, height, reader.ReadBytes().ToArray());
+    return new PropertiesThumbnailPayload(id, width, height, reader.ReadBytes().ToArray());
   }
 
   /// <inheritdoc/>
   public override void Write(MessageWriter writer)
   {
     ArgumentNullException.ThrowIfNull(writer);
-    writer.WriteU8(Subtypes.Inspector.Thumbnail)
+    writer.WriteU8(Subtypes.Properties.Thumbnail)
         .WriteI32(Id)
         .WriteI32(Width)
         .WriteI32(Height)

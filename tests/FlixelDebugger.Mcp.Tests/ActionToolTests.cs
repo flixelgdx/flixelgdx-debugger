@@ -33,11 +33,11 @@ namespace FlixelDebugger.Mcp.Tests;
 
 public class ActionToolTests
 {
-  private static InspectorStatePayload Sprite(int id, string path, float x) => new(
+  private static PropertiesStatePayload Sprite(int id, string path, float x) => new(
       id,
       path,
       [
-        new InspectorSection(
+        new PropertiesSection(
             "FlixelSprite",
             "Sprite",
             [
@@ -53,8 +53,8 @@ public class ActionToolTests
     await using var setup = await McpSetup.StartAsync();
     await using var game = await ScriptedGame.ConnectAsync(setup.Server);
     await setup.Server.NextConnectedAsync();
-    game.OnAction = action => action.Action is InspectorSelectPathAction path
-        ? game.Data(ScriptedGame.Inspector, Sprite(3, path.Path, 10f))
+    game.OnAction = action => action.Action is PropertiesSelectPathAction path
+        ? game.Data(ScriptedGame.Properties, Sprite(3, path.Path, 10f))
         : Task.CompletedTask;
 
     var json = JsonDocument.Parse(
@@ -87,18 +87,18 @@ public class ActionToolTests
     await using var setup = await McpSetup.StartAsync();
     await using var game = await ScriptedGame.ConnectAsync(setup.Server);
     var session = await setup.Server.NextConnectedAsync();
-    await game.Data(ScriptedGame.Inspector, Sprite(3, "state.0.0", 10f));
-    await Deadline.UntilAsync(() => session.Inspector is not null);
-    game.OnAction = action => action.Action is InspectorSetPropertyAction set
-        ? game.Data(ScriptedGame.Inspector, Sprite(3, "state.0.0", set.Value.AsFloat()))
+    await game.Data(ScriptedGame.Properties, Sprite(3, "state.0.0", 10f));
+    await Deadline.UntilAsync(() => session.Properties is not null);
+    game.OnAction = action => action.Action is PropertiesSetPropertyAction set
+        ? game.Data(ScriptedGame.Properties, Sprite(3, "state.0.0", set.Value.AsFloat()))
         : Task.CompletedTask;
 
     var json = JsonDocument.Parse(await setup.TextAsync(
         "set_property",
         new() { ["target"] = "3", ["property"] = "x", ["value"] = "25.5" })).RootElement;
 
-    var sent = Assert.IsType<InspectorSetPropertyAction>(
-        (await game.NextActionAsync(a => a.Action is InspectorSetPropertyAction)).Action);
+    var sent = Assert.IsType<PropertiesSetPropertyAction>(
+        (await game.NextActionAsync(a => a.Action is PropertiesSetPropertyAction)).Action);
     Assert.Equal(3, sent.Id);
     Assert.Equal(0, sent.SectionIndex);
     Assert.Equal(0, sent.PropertyIndex);
@@ -114,8 +114,8 @@ public class ActionToolTests
     await using var setup = await McpSetup.StartAsync();
     await using var game = await ScriptedGame.ConnectAsync(setup.Server);
     var session = await setup.Server.NextConnectedAsync();
-    await game.Data(ScriptedGame.Inspector, Sprite(3, "state.0.0", 10f));
-    await Deadline.UntilAsync(() => session.Inspector is not null);
+    await game.Data(ScriptedGame.Properties, Sprite(3, "state.0.0", 10f));
+    await Deadline.UntilAsync(() => session.Properties is not null);
 
     var readOnly = await setup.ErrorAsync(
         "set_property", new() { ["target"] = "3", ["property"] = "id", ["value"] = "4" });
@@ -128,7 +128,7 @@ public class ActionToolTests
     Assert.Contains("No property 'nope'", unknown, StringComparison.Ordinal);
     Assert.Contains("Properties: x, id", unknown, StringComparison.Ordinal);
     Assert.Contains("Cannot use 'abc'", bad, StringComparison.Ordinal);
-    Assert.DoesNotContain(game.Actions, a => a.Action is InspectorSetPropertyAction);
+    Assert.DoesNotContain(game.Actions, a => a.Action is PropertiesSetPropertyAction);
   }
 
   [Fact(Timeout = 30000)]
@@ -424,9 +424,9 @@ public class ActionToolTests
     await using var game = await ScriptedGame.ConnectAsync(setup.Server);
     await setup.Server.NextConnectedAsync();
     byte[] png = [1, 2, 3];
-    game.OnAction = action => action.Action is InspectorRequestThumbnailAction request
+    game.OnAction = action => action.Action is PropertiesRequestThumbnailAction request
         ? game.Data(
-            ScriptedGame.Inspector, new InspectorThumbnailPayload(request.Id, 1, 1, png))
+            ScriptedGame.Properties, new PropertiesThumbnailPayload(request.Id, 1, 1, png))
         : Task.CompletedTask;
 
     var result = await setup.Client.CallToolAsync(
@@ -443,8 +443,8 @@ public class ActionToolTests
     await using var setup = await McpSetup.StartAsync();
     await using var game = await ScriptedGame.ConnectAsync(setup.Server);
     var session = await setup.Server.NextConnectedAsync();
-    await game.Data(ScriptedGame.Inspector, new InspectorStatePayload(3, "state.0", [], false));
-    await Deadline.UntilAsync(() => session.Inspector?.SelectedId == 3);
+    await game.Data(ScriptedGame.Properties, new PropertiesStatePayload(3, "state.0", [], false));
+    await Deadline.UntilAsync(() => session.Properties?.SelectedId == 3);
     var watch = Stopwatch.StartNew();
 
     var error = await setup.ErrorAsync(
@@ -472,8 +472,8 @@ public class ActionToolTests
     // A game on protocol 1.1 answers with an empty picture when it cannot make one.
     game.OnAction = action => action.Action switch
     {
-      InspectorRequestThumbnailAction r => game.Data(
-          ScriptedGame.Inspector, new InspectorThumbnailPayload(r.Id, 0, 0, Array.Empty<byte>())),
+      PropertiesRequestThumbnailAction r => game.Data(
+          ScriptedGame.Properties, new PropertiesThumbnailPayload(r.Id, 0, 0, Array.Empty<byte>())),
       TexturesRequestThumbnailAction r => game.Data(
           ScriptedGame.Textures, new TexturesThumbnailPayload(r.Id, 0, 0, Array.Empty<byte>())),
       _ => Task.CompletedTask,

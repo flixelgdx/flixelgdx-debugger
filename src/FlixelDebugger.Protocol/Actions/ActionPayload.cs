@@ -69,7 +69,7 @@ public abstract record ActionPayload
       FeedKind.Controls => ReadControls(code, ref reader),
       FeedKind.Console => code == A.Console.Run ? ConsoleRunAction.Read(ref reader) : null,
       FeedKind.Scene => code == A.Scene.RequestTree ? new SceneRequestTreeAction() : null,
-      FeedKind.Inspector => ReadInspector(code, ref reader),
+      FeedKind.Properties => ReadProperties(code, ref reader),
       FeedKind.Save => ReadSave(code, ref reader),
       FeedKind.Viewport => ReadViewport(code, ref reader),
       FeedKind.Capture => code == A.Capture.Request
@@ -93,15 +93,15 @@ public abstract record ActionPayload
     _ => null,
   };
 
-  private static ActionPayload? ReadInspector(byte code, ref MessageReader reader) => code switch
+  private static ActionPayload? ReadProperties(byte code, ref MessageReader reader) => code switch
   {
-    A.Inspector.Select => InspectorSelectAction.Read(ref reader),
-    A.Inspector.SelectPath => InspectorSelectPathAction.Read(ref reader),
-    A.Inspector.SelectParent => new InspectorSelectParentAction(),
-    A.Inspector.Clear => new InspectorClearAction(),
-    A.Inspector.GoTo => new InspectorGoToAction(),
-    A.Inspector.SetProperty => InspectorSetPropertyAction.Read(ref reader),
-    A.Inspector.RequestThumbnail => InspectorRequestThumbnailAction.Read(ref reader),
+    A.Properties.Select => PropertiesSelectAction.Read(ref reader),
+    A.Properties.SelectPath => PropertiesSelectPathAction.Read(ref reader),
+    A.Properties.SelectParent => new PropertiesSelectParentAction(),
+    A.Properties.Clear => new PropertiesClearAction(),
+    A.Properties.GoTo => new PropertiesGoToAction(),
+    A.Properties.SetProperty => PropertiesSetPropertyAction.Read(ref reader),
+    A.Properties.RequestThumbnail => PropertiesRequestThumbnailAction.Read(ref reader),
     _ => null,
   };
 

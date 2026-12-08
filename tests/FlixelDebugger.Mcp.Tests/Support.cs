@@ -42,7 +42,7 @@ internal sealed class ScriptedGame : IAsyncDisposable
   public const ushort Watches = 2;
   public const ushort Console = 3;
   public const ushort Scene = 4;
-  public const ushort Inspector = 5;
+  public const ushort Properties = 5;
   public const ushort Save = 6;
   public const ushort Viewport = 7;
   public const ushort Controls = 8;
@@ -74,7 +74,7 @@ internal sealed class ScriptedGame : IAsyncDisposable
     new FeedInfo(Watches, "watches", FeedKind.Watches),
     new FeedInfo(Console, "console", FeedKind.Console),
     new FeedInfo(Scene, "scene", FeedKind.Scene),
-    new FeedInfo(Inspector, "inspector", FeedKind.Inspector),
+    new FeedInfo(Properties, "properties", FeedKind.Properties),
     new FeedInfo(Save, "save", FeedKind.Save),
     new FeedInfo(Viewport, "viewport", FeedKind.Viewport),
     new FeedInfo(Controls, "controls", FeedKind.Controls),

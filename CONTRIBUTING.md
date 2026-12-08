@@ -79,8 +79,8 @@ public Task<bool> SetPropertyAsync(
     PropertyValue value,
     CancellationToken cancellationToken = default) =>
     SendActionAsync(
-        BuiltInFeeds.Inspector,
-        new InspectorSetPropertyAction(id, sectionIndex, propertyIndex, value),
+        BuiltInFeeds.Properties,
+        new PropertiesSetPropertyAction(id, sectionIndex, propertyIndex, value),
         cancellationToken);
 
 protected virtual void OnSessionChanged(IGameSession? oldSession, IGameSession? newSession) { }

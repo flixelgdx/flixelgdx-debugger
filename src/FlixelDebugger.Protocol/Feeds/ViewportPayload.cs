@@ -51,7 +51,7 @@ namespace FlixelDebugger.Protocol.Feeds;
 /// <param name="FreeCam">Whether the free camera is on.</param>
 /// <param name="Paused">Whether the game is paused.</param>
 /// <param name="Hitboxes">Whether hitboxes are shown.</param>
-/// <param name="SelectedId">The id of the inspector's selection, or -1.</param>
+/// <param name="SelectedId">The id of the properties feed's selection, or -1.</param>
 /// <param name="Types">
 /// The type names boxes refer to by index. The indices are only valid inside this payload.
 /// </param>
@@ -155,7 +155,7 @@ public enum ViewportBoxState : byte
   /// <summary>No flag is set.</summary>
   None = 0,
 
-  /// <summary>The object is the inspector's selection.</summary>
+  /// <summary>The object is the properties feed's selection.</summary>
   Selected = 1,
 
   /// <summary>The object is a group; its members have boxes of their own.</summary>
@@ -168,7 +168,7 @@ public enum ViewportBoxState : byte
 /// <summary>
 /// The area one object is drawn in, in the view space of the viewport's camera.
 /// </summary>
-/// <param name="Id">The object id, the same one the scene and inspector feeds use.</param>
+/// <param name="Id">The object id, the same one the scene and properties feeds use.</param>
 /// <param name="X">The left edge in view units.</param>
 /// <param name="Y">The top edge in view units.</param>
 /// <param name="Width">The width in view units.</param>
@@ -186,7 +186,7 @@ public readonly record struct ViewportBox(
     ushort TypeIndex,
     ViewportBoxState Flags)
 {
-  /// <summary>Gets whether the object is the inspector's selection.</summary>
+  /// <summary>Gets whether the object is the properties feed's selection.</summary>
   public bool IsSelected => (Flags & ViewportBoxState.Selected) != 0;
 
   /// <summary>Gets whether the object is a group.</summary>

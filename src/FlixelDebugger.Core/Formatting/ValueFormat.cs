@@ -30,8 +30,9 @@ namespace FlixelDebugger.Core.Formatting;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every panel that shows a <see cref="PropertyValue"/> (watches, trackers, the inspector, custom
-/// panels) uses the same rules, so a number never looks different from one panel to the next:
+/// Every panel that shows a <see cref="PropertyValue"/> (watches, trackers, the properties panel,
+/// custom panels) uses the same rules, so a number never looks different from one panel to the
+/// next:
 /// </para>
 /// <list type="bullet">
 /// <item><description>

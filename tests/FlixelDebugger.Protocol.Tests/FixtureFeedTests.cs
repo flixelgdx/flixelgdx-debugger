@@ -192,9 +192,9 @@ public class FixtureFeedTests
   }
 
   [Fact]
-  public void FeedInspectorState()
+  public void FeedPropertiesState()
   {
-    var state = Fixture.Payload<InspectorStatePayload>("feed_inspector_state", 8);
+    var state = Fixture.Payload<PropertiesStatePayload>("feed_properties_state", 8);
     Assert.Equal(2, state.SelectedId);
     Assert.Equal("play/player", state.Path);
     Assert.True(state.HasTexture);
@@ -219,9 +219,9 @@ public class FixtureFeedTests
   }
 
   [Fact]
-  public void FeedInspectorThumbnail()
+  public void FeedPropertiesThumbnail()
   {
-    var thumbnail = Fixture.Payload<InspectorThumbnailPayload>("feed_inspector_thumbnail", 8);
+    var thumbnail = Fixture.Payload<PropertiesThumbnailPayload>("feed_properties_thumbnail", 8);
     Assert.Equal(2, thumbnail.Id);
     Assert.Equal(2, thumbnail.Width);
     Assert.Equal(1, thumbnail.Height);

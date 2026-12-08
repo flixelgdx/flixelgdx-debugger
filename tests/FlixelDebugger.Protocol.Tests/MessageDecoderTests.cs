@@ -120,7 +120,7 @@ public class MessageDecoderTests
   [Theory]
   [InlineData(FeedKind.Textures)]
   [InlineData(FeedKind.Console)]
-  [InlineData(FeedKind.Inspector)]
+  [InlineData(FeedKind.Properties)]
   public void UnknownSubtypeIsKeptAsRawBytesIncludingTheSubtype(FeedKind kind)
   {
     var decoder = new MessageDecoder();
@@ -143,7 +143,7 @@ public class MessageDecoderTests
   [InlineData(FeedKind.Controls)]
   [InlineData(FeedKind.Console)]
   [InlineData(FeedKind.Scene)]
-  [InlineData(FeedKind.Inspector)]
+  [InlineData(FeedKind.Properties)]
   [InlineData(FeedKind.Save)]
   [InlineData(FeedKind.Viewport)]
   public void UnknownActionCodeIsIgnoredForEveryKind(FeedKind kind)
@@ -242,9 +242,9 @@ public class MessageDecoderTests
     Assert.Equal(255, (byte)LogLevel.Default);
     Assert.Equal(2, (byte)ConsoleStatus.UnknownCommand);
     Assert.Equal(6, A.Controls.SetLogLevel);
-    Assert.Equal(7, A.Inspector.RequestThumbnail);
+    Assert.Equal(7, A.Properties.RequestThumbnail);
     Assert.Equal(5, A.Save.Select);
     Assert.Equal(6, A.Viewport.ResetCamera);
-    Assert.Equal(2, ProtocolConstants.Subtypes.Inspector.Thumbnail);
+    Assert.Equal(2, ProtocolConstants.Subtypes.Properties.Thumbnail);
   }
 }

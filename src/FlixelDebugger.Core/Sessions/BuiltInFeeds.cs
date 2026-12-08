@@ -55,8 +55,8 @@ public static class BuiltInFeeds
   /// <summary>The scene tree feed.</summary>
   public const string Scene = "scene";
 
-  /// <summary>The inspector feed.</summary>
-  public const string Inspector = "inspector";
+  /// <summary>The properties feed.</summary>
+  public const string Properties = "properties";
 
   /// <summary>The save data feed.</summary>
   public const string Save = "save";

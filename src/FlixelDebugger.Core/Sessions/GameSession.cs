@@ -118,7 +118,7 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   private volatile ConsoleCommandsPayload? _consoleCommands;
   private volatile ConsoleResultPayload? _consoleResult;
   private volatile SceneTree _scene = SceneTree.Empty;
-  private volatile InspectorStatePayload? _inspector;
+  private volatile PropertiesStatePayload? _properties;
   private volatile TexturesListPayload? _textures;
   private volatile SavePayload? _save;
   private volatile ViewportPayload? _viewport;
@@ -282,7 +282,7 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   public ThumbnailStore TextureThumbnails { get; } = new();
 
   /// <summary>Gets the thumbnails of inspected objects, by object id.</summary>
-  public ThumbnailStore InspectorThumbnails { get; } = new();
+  public ThumbnailStore PropertiesThumbnails { get; } = new();
 
   /// <summary>Gets the latest watches, or <see langword="null"/> before the first one.</summary>
   public WatchesPayload? Watches => _watches;
@@ -311,9 +311,9 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   public SceneTree Scene => _scene;
 
   /// <summary>
-  /// Gets the latest inspector state, or <see langword="null"/> before the first one.
+  /// Gets the latest properties state, or <see langword="null"/> before the first one.
   /// </summary>
-  public InspectorStatePayload? Inspector => _inspector;
+  public PropertiesStatePayload? Properties => _properties;
 
   /// <summary>
   /// Gets the latest textures list, or <see langword="null"/> before the first one.
@@ -724,15 +724,15 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   public Task<bool> RequestSceneTreeAsync(CancellationToken cancellationToken = default) =>
       SendActionAsync(BuiltInFeeds.Scene, new SceneRequestTreeAction(), cancellationToken);
 
-  /// <summary>Selects an object in the inspector by its id.</summary>
+  /// <summary>Selects an object in the properties feed by its id.</summary>
   /// <param name="id">The object id, for example from the scene tree.</param>
   /// <param name="cancellationToken">A token that cancels the send.</param>
   /// <returns>Whether the action was sent.</returns>
   public Task<bool> SelectAsync(int id, CancellationToken cancellationToken = default) =>
-      SendActionAsync(BuiltInFeeds.Inspector, new InspectorSelectAction(id), cancellationToken);
+      SendActionAsync(BuiltInFeeds.Properties, new PropertiesSelectAction(id), cancellationToken);
 
   /// <summary>
-  /// Selects an object in the inspector by its scene path, for example <c>state.3.0</c>.
+  /// Selects an object in the properties feed by its scene path, for example <c>state.3.0</c>.
   /// </summary>
   /// <param name="path">The scene path.</param>
   /// <param name="cancellationToken">A token that cancels the send.</param>
@@ -741,33 +741,33 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   {
     ArgumentNullException.ThrowIfNull(path);
     return SendActionAsync(
-        BuiltInFeeds.Inspector, new InspectorSelectPathAction(path), cancellationToken);
+        BuiltInFeeds.Properties, new PropertiesSelectPathAction(path), cancellationToken);
   }
 
-  /// <summary>Selects the parent of the inspector's selection.</summary>
+  /// <summary>Selects the parent of the properties feed's selection.</summary>
   /// <param name="cancellationToken">A token that cancels the send.</param>
   /// <returns>Whether the action was sent.</returns>
   public Task<bool> SelectParentAsync(CancellationToken cancellationToken = default) =>
       SendActionAsync(
-          BuiltInFeeds.Inspector, new InspectorSelectParentAction(), cancellationToken);
+          BuiltInFeeds.Properties, new PropertiesSelectParentAction(), cancellationToken);
 
-  /// <summary>Clears the inspector's selection.</summary>
+  /// <summary>Clears the properties feed's selection.</summary>
   /// <param name="cancellationToken">A token that cancels the send.</param>
   /// <returns>Whether the action was sent.</returns>
   public Task<bool> ClearSelectionAsync(CancellationToken cancellationToken = default) =>
-      SendActionAsync(BuiltInFeeds.Inspector, new InspectorClearAction(), cancellationToken);
+      SendActionAsync(BuiltInFeeds.Properties, new PropertiesClearAction(), cancellationToken);
 
-  /// <summary>Moves the game camera to the inspector's selection.</summary>
+  /// <summary>Moves the game camera to the properties feed's selection.</summary>
   /// <param name="cancellationToken">A token that cancels the send.</param>
   /// <returns>Whether the action was sent.</returns>
   public Task<bool> GoToSelectionAsync(CancellationToken cancellationToken = default) =>
-      SendActionAsync(BuiltInFeeds.Inspector, new InspectorGoToAction(), cancellationToken);
+      SendActionAsync(BuiltInFeeds.Properties, new PropertiesGoToAction(), cancellationToken);
 
-  /// <summary>Edits one property of the inspector's selection.</summary>
+  /// <summary>Edits one property of the properties feed's selection.</summary>
   /// <param name="id">
   /// The id of the selected object. The game ignores the edit if it is no longer selected.
   /// </param>
-  /// <param name="sectionIndex">The position of the section in the latest inspector state.</param>
+  /// <param name="sectionIndex">The position of the section in the latest properties state.</param>
   /// <param name="propertyIndex">The position of the row inside the section.</param>
   /// <param name="value">The new value.</param>
   /// <param name="cancellationToken">A token that cancels the send.</param>
@@ -779,8 +779,8 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
       PropertyValue value,
       CancellationToken cancellationToken = default) =>
       SendActionAsync(
-          BuiltInFeeds.Inspector,
-          new InspectorSetPropertyAction(id, sectionIndex, propertyIndex, value),
+          BuiltInFeeds.Properties,
+          new PropertiesSetPropertyAction(id, sectionIndex, propertyIndex, value),
           cancellationToken);
 
   /// <summary>
@@ -789,10 +789,10 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   /// <param name="id">The object id.</param>
   /// <param name="cancellationToken">A token that cancels the send.</param>
   /// <returns>Whether the action was sent.</returns>
-  public Task<bool> RequestInspectorThumbnailAsync(
+  public Task<bool> RequestPropertiesThumbnailAsync(
       int id, CancellationToken cancellationToken = default) =>
       SendActionAsync(
-          BuiltInFeeds.Inspector, new InspectorRequestThumbnailAction(id), cancellationToken);
+          BuiltInFeeds.Properties, new PropertiesRequestThumbnailAction(id), cancellationToken);
 
   /// <summary>Asks the game for a thumbnail of a texture. The game may never answer.</summary>
   /// <param name="id">The texture id from the textures list.</param>
@@ -1595,11 +1595,11 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
       case ScenePayload scene:
         _scene = new SceneTree(scene.Nodes);
         break;
-      case InspectorStatePayload inspector:
-        _inspector = inspector;
+      case PropertiesStatePayload properties:
+        _properties = properties;
         break;
-      case InspectorThumbnailPayload thumbnail:
-        InspectorThumbnails.Set(new Thumbnail(
+      case PropertiesThumbnailPayload thumbnail:
+        PropertiesThumbnails.Set(new Thumbnail(
             thumbnail.Id, thumbnail.Width, thumbnail.Height, thumbnail.Png));
         break;
       case TexturesListPayload textures:

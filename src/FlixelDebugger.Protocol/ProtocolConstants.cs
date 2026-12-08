@@ -98,8 +98,8 @@ public static class ProtocolConstants
       public const byte Result = 2;
     }
 
-    /// <summary>Subtypes of the inspector panel.</summary>
-    public static class Inspector
+    /// <summary>Subtypes of the properties panel.</summary>
+    public static class Properties
     {
       /// <summary>The state of the selection, game to app.</summary>
       public const byte State = 1;
@@ -175,8 +175,8 @@ public static class ProtocolConstants
       public const byte RequestTree = 1;
     }
 
-    /// <summary>Actions of the inspector panel.</summary>
-    public static class Inspector
+    /// <summary>Actions of the properties panel.</summary>
+    public static class Properties
     {
       /// <summary>Selects an object by id.</summary>
       public const byte Select = 1;

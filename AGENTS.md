@@ -5,7 +5,7 @@
 ## Project context (FlixelGDX Debugger)
 
 The FlixelGDX Debugger is a desktop app for inspecting a running FlixelGDX game: live performance stats, logs,
-watches, the scene tree and inspector, a live map of the camera view, textures, a console, save data, and any
+watches, the scene tree and properties, a live map of the camera view, textures, a console, save data, and any
 panel a game developer builds. The game builds every panel out of widgets and runs its logic; the app is a
 generic renderer that draws the widgets and sends back what the person does.
 

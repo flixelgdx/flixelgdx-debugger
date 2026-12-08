@@ -63,7 +63,7 @@ Reads and writes the wire format. It has no dependencies on the other projects o
 - `MessageReader` and `MessageWriter` read and write the primitive values of the format.
 - `MessageDecoder` turns bytes into a `ProtocolMessage`. The concrete messages live in `Messages/` (handshake,
   ping, feed and panel messages).
-- `Feeds/` holds the typed payload of each built-in feed (stats, logs, scene, inspector, viewport, and so on).
+- `Feeds/` holds the typed payload of each built-in feed (stats, logs, scene, properties, viewport, and so on).
 - `Actions/` holds the typed actions the debugger sends back to the game.
 - `Ui/` holds the widget tree (`WidgetNode`), its styles, values, and enums.
 

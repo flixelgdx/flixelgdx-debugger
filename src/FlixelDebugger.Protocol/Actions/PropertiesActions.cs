@@ -25,13 +25,13 @@ using A = FlixelDebugger.Protocol.ProtocolConstants.Actions;
 namespace FlixelDebugger.Protocol.Actions;
 
 /// <summary>
-/// Selects an object by id (inspector feed).
+/// Selects an object by id (properties feed).
 /// </summary>
 /// <param name="Id">The object id.</param>
-public sealed record InspectorSelectAction(int Id) : ActionPayload
+public sealed record PropertiesSelectAction(int Id) : ActionPayload
 {
   /// <inheritdoc/>
-  public override byte Code => A.Inspector.Select;
+  public override byte Code => A.Properties.Select;
 
   /// <summary>
   /// Reads the fields of this action.
@@ -39,7 +39,7 @@ public sealed record InspectorSelectAction(int Id) : ActionPayload
   /// <param name="reader">The reader, positioned just after the action code.</param>
   /// <returns>The action that was read.</returns>
   /// <exception cref="ProtocolException">The message is too short.</exception>
-  public static InspectorSelectAction Read(ref MessageReader reader) => new(reader.ReadI32());
+  public static PropertiesSelectAction Read(ref MessageReader reader) => new(reader.ReadI32());
 
   /// <inheritdoc/>
   public override void Write(MessageWriter writer)
@@ -50,13 +50,13 @@ public sealed record InspectorSelectAction(int Id) : ActionPayload
 }
 
 /// <summary>
-/// Selects an object by path (inspector feed).
+/// Selects an object by path (properties feed).
 /// </summary>
 /// <param name="Path">The object path.</param>
-public sealed record InspectorSelectPathAction(string Path) : ActionPayload
+public sealed record PropertiesSelectPathAction(string Path) : ActionPayload
 {
   /// <inheritdoc/>
-  public override byte Code => A.Inspector.SelectPath;
+  public override byte Code => A.Properties.SelectPath;
 
   /// <summary>
   /// Reads the fields of this action.
@@ -64,7 +64,7 @@ public sealed record InspectorSelectPathAction(string Path) : ActionPayload
   /// <param name="reader">The reader, positioned just after the action code.</param>
   /// <returns>The action that was read.</returns>
   /// <exception cref="ProtocolException">The message is too short.</exception>
-  public static InspectorSelectPathAction Read(ref MessageReader reader) =>
+  public static PropertiesSelectPathAction Read(ref MessageReader reader) =>
       new(reader.ReadString());
 
   /// <inheritdoc/>
@@ -76,53 +76,53 @@ public sealed record InspectorSelectPathAction(string Path) : ActionPayload
 }
 
 /// <summary>
-/// Selects the parent of the current selection (inspector feed).
+/// Selects the parent of the current selection (properties feed).
 /// </summary>
-public sealed record InspectorSelectParentAction : ActionPayload
+public sealed record PropertiesSelectParentAction : ActionPayload
 {
   /// <inheritdoc/>
-  public override byte Code => A.Inspector.SelectParent;
+  public override byte Code => A.Properties.SelectParent;
 
   /// <inheritdoc/>
   public override void Write(MessageWriter writer) { }
 }
 
 /// <summary>
-/// Clears the selection (inspector feed).
+/// Clears the selection (properties feed).
 /// </summary>
-public sealed record InspectorClearAction : ActionPayload
+public sealed record PropertiesClearAction : ActionPayload
 {
   /// <inheritdoc/>
-  public override byte Code => A.Inspector.Clear;
+  public override byte Code => A.Properties.Clear;
 
   /// <inheritdoc/>
   public override void Write(MessageWriter writer) { }
 }
 
 /// <summary>
-/// Moves the game camera to the selection (inspector feed).
+/// Moves the game camera to the selection (properties feed).
 /// </summary>
-public sealed record InspectorGoToAction : ActionPayload
+public sealed record PropertiesGoToAction : ActionPayload
 {
   /// <inheritdoc/>
-  public override byte Code => A.Inspector.GoTo;
+  public override byte Code => A.Properties.GoTo;
 
   /// <inheritdoc/>
   public override void Write(MessageWriter writer) { }
 }
 
 /// <summary>
-/// Edits one property of an object (inspector feed).
+/// Edits one property of an object (properties feed).
 /// </summary>
 /// <param name="Id">The object id.</param>
 /// <param name="SectionIndex">The position of the section in the state payload.</param>
 /// <param name="PropertyIndex">The position of the property inside that section.</param>
 /// <param name="Value">The new value. The app never sends <see cref="ValueKind.Error"/>.</param>
-public sealed record InspectorSetPropertyAction(
+public sealed record PropertiesSetPropertyAction(
     int Id, ushort SectionIndex, ushort PropertyIndex, PropertyValue Value) : ActionPayload
 {
   /// <inheritdoc/>
-  public override byte Code => A.Inspector.SetProperty;
+  public override byte Code => A.Properties.SetProperty;
 
   /// <summary>
   /// Reads the fields of this action.
@@ -130,12 +130,12 @@ public sealed record InspectorSetPropertyAction(
   /// <param name="reader">The reader, positioned just after the action code.</param>
   /// <returns>The action that was read.</returns>
   /// <exception cref="ProtocolException">The message is too short.</exception>
-  public static InspectorSetPropertyAction Read(ref MessageReader reader)
+  public static PropertiesSetPropertyAction Read(ref MessageReader reader)
   {
     var id = reader.ReadI32();
     var section = reader.ReadU16();
     var property = reader.ReadU16();
-    return new InspectorSetPropertyAction(id, section, property, PropertyValue.Read(ref reader));
+    return new PropertiesSetPropertyAction(id, section, property, PropertyValue.Read(ref reader));
   }
 
   /// <inheritdoc/>
@@ -148,13 +148,13 @@ public sealed record InspectorSetPropertyAction(
 }
 
 /// <summary>
-/// Asks for a thumbnail of one object (inspector feed). The game answers with a thumbnail payload.
+/// Asks for a thumbnail of one object (properties feed). The game answers with a thumbnail payload.
 /// </summary>
 /// <param name="Id">The object id.</param>
-public sealed record InspectorRequestThumbnailAction(int Id) : ActionPayload
+public sealed record PropertiesRequestThumbnailAction(int Id) : ActionPayload
 {
   /// <inheritdoc/>
-  public override byte Code => A.Inspector.RequestThumbnail;
+  public override byte Code => A.Properties.RequestThumbnail;
 
   /// <summary>
   /// Reads the fields of this action.
@@ -162,7 +162,7 @@ public sealed record InspectorRequestThumbnailAction(int Id) : ActionPayload
   /// <param name="reader">The reader, positioned just after the action code.</param>
   /// <returns>The action that was read.</returns>
   /// <exception cref="ProtocolException">The message is too short.</exception>
-  public static InspectorRequestThumbnailAction Read(ref MessageReader reader) =>
+  public static PropertiesRequestThumbnailAction Read(ref MessageReader reader) =>
       new(reader.ReadI32());
 
   /// <inheritdoc/>

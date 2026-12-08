@@ -164,12 +164,12 @@ public class EndToEndFixTests
     {
       switch (action.Action)
       {
-        case InspectorSelectAction select:
+        case PropertiesSelectAction select:
           return game.Data(
-              ScriptedGame.Inspector, new InspectorStatePayload(select.Id, "state.0", [], true));
-        case InspectorRequestThumbnailAction thumb:
+              ScriptedGame.Properties, new PropertiesStatePayload(select.Id, "state.0", [], true));
+        case PropertiesRequestThumbnailAction thumb:
           return game.Data(
-              ScriptedGame.Inspector, new InspectorThumbnailPayload(thumb.Id, 1, 1, _png));
+              ScriptedGame.Properties, new PropertiesThumbnailPayload(thumb.Id, 1, 1, _png));
         default:
           return Task.CompletedTask;
       }
@@ -194,7 +194,7 @@ public class EndToEndFixTests
     Assert.NotEqual(true, byNumber.IsError);
     Assert.NotEqual(true, byPath.IsError);
     Assert.Equal(
-        2, game.Actions.Count(a => a.Action == new InspectorRequestThumbnailAction(378)));
+        2, game.Actions.Count(a => a.Action == new PropertiesRequestThumbnailAction(378)));
     Assert.Equal(1, scene.GetProperty("nodes").GetArrayLength());
   }
 

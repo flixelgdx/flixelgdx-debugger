@@ -52,8 +52,8 @@ public enum FeedKind : byte
   /// <summary>Built-in <c>scene</c> feed.</summary>
   Scene = 8,
 
-  /// <summary>Built-in <c>inspector</c> feed.</summary>
-  Inspector = 9,
+  /// <summary>Built-in <c>properties</c> feed.</summary>
+  Properties = 9,
 
   /// <summary>Built-in <c>save</c> feed.</summary>
   Save = 10,

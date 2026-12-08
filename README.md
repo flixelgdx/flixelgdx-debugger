@@ -1,7 +1,7 @@
 # FlixelGDX Debugger
 
 A desktop app for inspecting a running FlixelGDX game: live performance stats, logs, watches, the scene
-tree and inspector, a live map of the camera view, textures, a console, save data, and any panel a game
+tree and properties, a live map of the camera view, textures, a console, save data, and any panel a game
 developer builds.
 
 The app has no panels of its own. The game builds every panel, the built-in ones included, out of widgets
@@ -78,7 +78,7 @@ The app is built with Avalonia 12 and Dock.Avalonia 12. It starts the server on 
 
 FlixelGDX ships these panels: **Stats**, **Performance** (graphs), **Logs**, **Scene**, **Viewport** (a map of
 what a camera shows, where you click to select, drag to move, right-drag to pan, and scroll to zoom),
-**Inspector**, **Textures**, **Save** (a save editor), **Watches**, **Controls**, **Trackers**, and
+**Properties**, **Textures**, **Save** (a save editor), **Watches**, **Controls**, **Trackers**, and
 **Console**. Their behavior is described in the framework's documentation, because the framework is where
 they live.
 
@@ -204,7 +204,7 @@ error instead of hanging.
 
 While an agent calls tools, the window shows it: a purple frame around the window, an "Agent: client - tool"
 badge in the status bar (hover it for the last calls), and an "Agent" marker on the game it drives in the game
-list. It all fades about 3 seconds after the last call. The game's own Scene, Viewport, and Inspector panels
+list. It all fades about 3 seconds after the last call. The game's own Scene, Viewport, and Properties panels
 also mark the object an agent touched last.
 
 ### Security notes
@@ -213,7 +213,7 @@ also mark the object an agent touched last.
   requests whose `Origin` or `Host` header is not a loopback name, so a web page cannot talk to it.
 - There is no password. Any program running as you on this PC can use it, and an agent can edit values, press
   keys, and run console commands in your game. Turn it on only when you want an agent to have that power.
-- `inspect`, `set_property`, and `viewport_pick` change the selection you see in the Inspector panel, because
+- `inspect`, `set_property`, and `viewport_pick` change the selection you see in the Properties panel, because
   the selection lives in the game.
 
 ## Project layout

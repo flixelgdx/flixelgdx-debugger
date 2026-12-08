@@ -189,7 +189,7 @@ internal sealed class ScreenTools(ToolContext ctx)
       throw new McpException(
           $"No object matches '{text}'. Use a numeric id or a scene path from get_scene.");
     }
-    else if (game.Inspector is { } state && state.SelectedId == number && !state.HasTexture)
+    else if (game.Properties is { } state && state.SelectedId == number && !state.HasTexture)
     {
       // The game never answers for an object without a texture (text, for example), so say so
       // now instead of waiting for the timeout.
@@ -214,11 +214,11 @@ internal sealed class ScreenTools(ToolContext ctx)
     {
       var got = await ToolContext.ActAsync(
           game,
-          BuiltInFeeds.Inspector,
-          () => game.RequestInspectorThumbnailAsync(number, cancellationToken),
-          p => p is InspectorThumbnailPayload t && t.Id == number,
+          BuiltInFeeds.Properties,
+          () => game.RequestPropertiesThumbnailAsync(number, cancellationToken),
+          p => p is PropertiesThumbnailPayload t && t.Id == number,
           _thumbnailTimeout,
-          cancellationToken).ConfigureAwait(false) as InspectorThumbnailPayload;
+          cancellationToken).ConfigureAwait(false) as PropertiesThumbnailPayload;
       found = got is null ? null : new Thumbnail(got.Id, got.Width, got.Height, got.Png);
     }
 

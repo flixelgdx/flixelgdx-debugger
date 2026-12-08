@@ -23,7 +23,7 @@
 namespace FlixelDebugger.Protocol;
 
 /// <summary>
-/// A named, optionally editable property: the row type used by the inspector and custom panels.
+/// A named, optionally editable property: the row type used by the properties and custom panels.
 /// </summary>
 /// <param name="Name">The property name.</param>
 /// <param name="Value">The current value.</param>
