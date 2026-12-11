@@ -51,7 +51,11 @@ namespace FlixelDebugger.App.Widgets;
 public sealed class TableWidgetView
 {
   private readonly UiWidget _widget;
-  private readonly Grid _header = new() { Margin = new Thickness(10, 0, 22, 2) };
+  private readonly Grid _header = new()
+  {
+    Margin = new Thickness(10, 0, 22, 2),
+    ColumnSpacing = 8
+  };
   private readonly ListBox _list = new();
   private readonly RangeObservableCollection<TableRow> _shown = [];
   private readonly ContextMenu _menu = new();
@@ -159,7 +163,7 @@ public sealed class TableWidgetView
           BorderThickness = new Thickness(0),
           FontWeight = FontWeight.SemiBold,
           HorizontalAlignment =
-              Right(column) ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+              Right(column) ? HorizontalAlignment.Right : HorizontalAlignment.Left
         };
         button.Click += (_, _) =>
         {
