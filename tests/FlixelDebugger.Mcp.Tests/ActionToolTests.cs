@@ -339,7 +339,7 @@ public class ActionToolTests
       InputSupport.Key | InputSupport.Devices,
       [
         new InputDevice(
-            "flixel.gamepad0",
+            "locked.panel",
             InputDeviceState.Connected | InputDeviceState.Enabled,
             17,
             6,
@@ -408,14 +408,14 @@ public class ActionToolTests
         "press_device_button", new() { ["device"] = "drums", ["button"] = "0" });
     var noButton = await setup.ErrorAsync(
         "press_device_button", new() { ["device"] = "midi", ["button"] = "snare" });
-    var gamepad = await setup.ErrorAsync(
-        "device_button_down", new() { ["device"] = "flixel.gamepad0", ["button"] = "A" });
+    var locked = await setup.ErrorAsync(
+        "device_button_down", new() { ["device"] = "locked.panel", ["button"] = "A" });
     var noAxis = await setup.ErrorAsync(
         "set_device_axis", new() { ["device"] = "midi", ["axis"] = "pan", ["value"] = 1.0 });
 
     Assert.Contains("Unknown input device 'drums'", unknown, StringComparison.Ordinal);
     Assert.Contains("has no button 'snare'", noButton, StringComparison.Ordinal);
-    Assert.Contains("cannot be pressed", gamepad, StringComparison.Ordinal);
+    Assert.Contains("cannot be pressed", locked, StringComparison.Ordinal);
     Assert.Contains("has no axis 'pan'", noAxis, StringComparison.Ordinal);
   }
 

@@ -235,9 +235,10 @@ internal sealed class InputTools(ToolContext ctx)
   [McpServerTool(Name = "list_input_devices", ReadOnly = true)]
   [Description(
       "Lists every input device of the game: the keyboard (flixel.keys), the mouse " +
-      "(flixel.mouse), each gamepad slot (flixel.gamepad0 and up), and devices the game added " +
-      "itself, such as a MIDI pad. Each device has its buttons and axes with their names. Use " +
-      "a device's name and a button name or number with press_device_button.")]
+      "(flixel.mouse), the touch screen (flixel.touches), each gamepad slot (flixel.gamepad0 " +
+      "and up), and devices the game added itself, such as a MIDI pad. Each device has its " +
+      "buttons and axes with their names. Use a device's name and a button name or number " +
+      "with press_device_button.")]
   public string ListInputDevices(
       [Description("Game id from list_games; optional with one game.")] string? session = null)
   {
