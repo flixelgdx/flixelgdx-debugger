@@ -33,7 +33,8 @@ using ModelContextProtocol.Server;
 namespace FlixelDebugger.Mcp.Tools;
 
 /// <summary>
-/// Tools that press keys, move and click a pointer, scroll, and type text in the game.
+/// Tools that press keys, move and click a pointer, scroll, type text, and press the buttons of
+/// any input device in the game.
 /// </summary>
 /// <remarks>
 /// The game queues injected input and applies one key or button change per frame, so a tap takes
@@ -230,6 +231,166 @@ internal sealed class InputTools(ToolContext ctx)
         .ConfigureAwait(false);
     return Queued;
   }
+
+  [McpServerTool(Name = "list_input_devices", ReadOnly = true)]
+  [Description(
+      "Lists every input device of the game: the keyboard (flixel.keys), the mouse " +
+      "(flixel.mouse), each gamepad slot (flixel.gamepad0 and up), and devices the game added " +
+      "itself, such as a MIDI pad. Each device has its buttons and axes with their names. Use " +
+      "a device's name and a button name or number with press_device_button.")]
+  public string ListInputDevices(
+      [Description("Game id from list_games; optional with one game.")] string? session = null)
+  {
+    var game = Require(session, InputSupport.Devices, "device input");
+    return Json.Object(w =>
+    {
+      w.WriteStartArray("devices");
+      foreach (var device in game.InputDevices)
+      {
+        w.WriteStartObject();
+        w.WriteString("name", device.Name);
+        w.WriteBoolean("connected", device.Connected);
+        w.WriteBoolean("enabled", device.Enabled);
+        w.WriteBoolean("canPress", device.Injectable);
+        w.WriteNumber("buttonCount", device.ButtonCount);
+        w.WriteNumber("axisCount", device.AxisCount);
+        WriteNames(w, "buttons", device.ButtonNames);
+        WriteNames(w, "axes", device.AxisNames);
+        w.WriteEndObject();
+      }
+
+      w.WriteEndArray();
+    });
+  }
+
+  [McpServerTool(Name = "press_device_button")]
+  [Description(
+      "Taps a button of any input device (press, then release, two frames). The device is a " +
+      "name from list_input_devices and the button is one of its button names or a number. " +
+      "If the game is paused, call step afterwards so the game sees it.")]
+  public async Task<string> PressDeviceButton(
+      [Description("The device name, for example midi.")] string device,
+      [Description("The button name or number, for example Kick or 36.")] string button,
+      [Description("How many times to tap it (1 to 20).")] int count = 1,
+      [Description("Game id from list_games; optional with one game.")] string? session = null,
+      CancellationToken cancellationToken = default)
+  {
+    var game = Require(session, InputSupport.Devices, "device input");
+    var (name, code) = DeviceButton(game, device, button);
+    count = Math.Clamp(count, 1, 20);
+    for (var i = 0; i < count; i++)
+    {
+      await SendButtonAsync(game, name, code, true, cancellationToken).ConfigureAwait(false);
+      await SendButtonAsync(game, name, code, false, cancellationToken).ConfigureAwait(false);
+    }
+
+    return Queued;
+  }
+
+  [McpServerTool(Name = "device_button_down")]
+  [Description(
+      "Presses and holds a button of any input device until device_button_up is called (or " +
+      "the debugger disconnects, which releases everything).")]
+  public async Task<string> DeviceButtonDown(
+      [Description("The device name, for example midi.")] string device,
+      [Description("The button name or number.")] string button,
+      [Description("Game id from list_games; optional with one game.")] string? session = null,
+      CancellationToken cancellationToken = default)
+  {
+    var game = Require(session, InputSupport.Devices, "device input");
+    var (name, code) = DeviceButton(game, device, button);
+    await SendButtonAsync(game, name, code, true, cancellationToken).ConfigureAwait(false);
+    return Queued;
+  }
+
+  [McpServerTool(Name = "device_button_up")]
+  [Description("Releases a device button that device_button_down is holding.")]
+  public async Task<string> DeviceButtonUp(
+      [Description("The device name, for example midi.")] string device,
+      [Description("The button name or number.")] string button,
+      [Description("Game id from list_games; optional with one game.")] string? session = null,
+      CancellationToken cancellationToken = default)
+  {
+    var game = Require(session, InputSupport.Devices, "device input");
+    var (name, code) = DeviceButton(game, device, button);
+    await SendButtonAsync(game, name, code, false, cancellationToken).ConfigureAwait(false);
+    return Queued;
+  }
+
+  [McpServerTool(Name = "set_device_axis")]
+  [Description(
+      "Moves an axis of any input device, such as a knob or slider, to a value. The value " +
+      "lasts until the device itself reports a new one.")]
+  public async Task<string> SetDeviceAxis(
+      [Description("The device name, for example midi.")] string device,
+      [Description("The axis name or number.")] string axis,
+      [Description("The new value, usually -1 to 1 or 0 to 1.")] float value,
+      [Description("Game id from list_games; optional with one game.")] string? session = null,
+      CancellationToken cancellationToken = default)
+  {
+    var game = Require(session, InputSupport.Devices, "device input");
+    if (!float.IsFinite(value))
+    {
+      throw new McpException("'value' must be a finite number.");
+    }
+
+    var found = Device(game, device);
+    var code = found.FindAxis(axis ?? string.Empty)
+        ?? throw new McpException(
+            $"Device '{found.Name}' has no axis '{axis}'. See list_input_devices.");
+    await ToolContext.SendAsync(
+        game,
+        BuiltInFeeds.Input,
+        () => game.InputDeviceAxisAsync(found.Name, code, value, cancellationToken))
+        .ConfigureAwait(false);
+    return "queued";
+  }
+
+  private static void WriteNames(
+      Utf8JsonWriter w, string property, IReadOnlyList<InputCodeName> names)
+  {
+    w.WriteStartObject(property);
+    foreach (var entry in names)
+    {
+      w.WriteNumber(entry.Name, entry.Code);
+    }
+
+    w.WriteEndObject();
+  }
+
+  private static InputDevice Device(GameSession game, string? name)
+  {
+    var text = name?.Trim() ?? string.Empty;
+    foreach (var device in game.InputDevices)
+    {
+      if (string.Equals(device.Name, text, StringComparison.OrdinalIgnoreCase))
+      {
+        return device.Injectable
+            ? device
+            : throw new McpException(
+                $"Device '{device.Name}' cannot be pressed by the debugger.");
+      }
+    }
+
+    throw new McpException($"Unknown input device '{name}'. See list_input_devices.");
+  }
+
+  private static (string Name, ushort Code) DeviceButton(
+      GameSession game, string? device, string? button)
+  {
+    var found = Device(game, device);
+    var code = found.FindButton(button?.Trim() ?? string.Empty)
+        ?? throw new McpException(
+            $"Device '{found.Name}' has no button '{button}'. See list_input_devices.");
+    return (found.Name, code);
+  }
+
+  private static Task SendButtonAsync(
+      GameSession game, string device, ushort code, bool down, CancellationToken token) =>
+      ToolContext.SendAsync(
+          game,
+          BuiltInFeeds.Input,
+          () => game.InputDeviceButtonAsync(device, code, down, token));
 
   private GameSession Require(string? session, InputSupport needed, string what)
   {

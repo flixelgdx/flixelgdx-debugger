@@ -177,3 +177,69 @@ public sealed record InputClickObjectAction(int Id, byte Button) : ActionPayload
     writer.WriteI32(Id).WriteU8(Button);
   }
 }
+
+/// <summary>
+/// Presses or releases a button of any input device (input feed, since protocol 1.2).
+/// </summary>
+/// <param name="Device">The device's name, as the input state lists it.</param>
+/// <param name="Button">The button, numbered the way that device numbers its buttons.</param>
+/// <param name="Down"><see langword="true"/> to press, <see langword="false"/> to release.</param>
+public sealed record InputDeviceButtonAction(string Device, ushort Button, bool Down)
+    : ActionPayload
+{
+  /// <inheritdoc/>
+  public override byte Code => A.Input.DeviceButton;
+
+  /// <summary>
+  /// Reads the fields of this action.
+  /// </summary>
+  /// <param name="reader">The reader, positioned just after the action code.</param>
+  /// <returns>The action that was read.</returns>
+  /// <exception cref="ProtocolException">The message is too short.</exception>
+  public static InputDeviceButtonAction Read(ref MessageReader reader)
+  {
+    var device = reader.ReadString();
+    var button = reader.ReadU16();
+    return new InputDeviceButtonAction(device, button, reader.ReadBool());
+  }
+
+  /// <inheritdoc/>
+  public override void Write(MessageWriter writer)
+  {
+    ArgumentNullException.ThrowIfNull(writer);
+    writer.WriteString(Device).WriteU16(Button).WriteBool(Down);
+  }
+}
+
+/// <summary>
+/// Moves an axis of any input device (input feed, since protocol 1.2).
+/// </summary>
+/// <param name="Device">The device's name, as the input state lists it.</param>
+/// <param name="Axis">The axis, numbered the way that device numbers its axes.</param>
+/// <param name="Value">The new value.</param>
+public sealed record InputDeviceAxisAction(string Device, ushort Axis, float Value)
+    : ActionPayload
+{
+  /// <inheritdoc/>
+  public override byte Code => A.Input.DeviceAxis;
+
+  /// <summary>
+  /// Reads the fields of this action.
+  /// </summary>
+  /// <param name="reader">The reader, positioned just after the action code.</param>
+  /// <returns>The action that was read.</returns>
+  /// <exception cref="ProtocolException">The message is too short.</exception>
+  public static InputDeviceAxisAction Read(ref MessageReader reader)
+  {
+    var device = reader.ReadString();
+    var axis = reader.ReadU16();
+    return new InputDeviceAxisAction(device, axis, reader.ReadF32());
+  }
+
+  /// <inheritdoc/>
+  public override void Write(MessageWriter writer)
+  {
+    ArgumentNullException.ThrowIfNull(writer);
+    writer.WriteString(Device).WriteU16(Axis).WriteF32(Value);
+  }
+}

@@ -365,6 +365,13 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
   public InputSupport? InputFlags => _inputState?.Flags;
 
   /// <summary>
+  /// Gets every input device the game reported: the keyboard, the mouse, the gamepad slots, and
+  /// the game's own devices. Empty before the input state arrives, and for games older than
+  /// protocol 1.2.
+  /// </summary>
+  public IReadOnlyList<InputDevice> InputDevices => _inputState?.Devices ?? [];
+
+  /// <summary>
   /// Looks up a feed by id.
   /// </summary>
   /// <param name="id">The feed id, for example <see cref="BuiltInFeeds.Stats"/>.</param>
@@ -976,6 +983,38 @@ public sealed class GameSession : ICommandRunner, IAsyncDisposable
       int id, byte button = 0, CancellationToken cancellationToken = default) =>
       SendActionAsync(
           BuiltInFeeds.Input, new InputClickObjectAction(id, button), cancellationToken);
+
+  /// <summary>Presses or releases a button of any input device in the game.</summary>
+  /// <param name="device">The device's name, from <see cref="InputDevices"/>.</param>
+  /// <param name="button">The button, numbered the way that device numbers its buttons.</param>
+  /// <param name="down"><see langword="true"/> to press.</param>
+  /// <param name="cancellationToken">A token that cancels the send.</param>
+  /// <returns>Whether the action was sent.</returns>
+  public Task<bool> InputDeviceButtonAsync(
+      string device,
+      ushort button,
+      bool down,
+      CancellationToken cancellationToken = default) =>
+      SendActionAsync(
+          BuiltInFeeds.Input,
+          new InputDeviceButtonAction(device, button, down),
+          cancellationToken);
+
+  /// <summary>Moves an axis of any input device in the game.</summary>
+  /// <param name="device">The device's name, from <see cref="InputDevices"/>.</param>
+  /// <param name="axis">The axis, numbered the way that device numbers its axes.</param>
+  /// <param name="value">The new value.</param>
+  /// <param name="cancellationToken">A token that cancels the send.</param>
+  /// <returns>Whether the action was sent.</returns>
+  public Task<bool> InputDeviceAxisAsync(
+      string device,
+      ushort axis,
+      float value,
+      CancellationToken cancellationToken = default) =>
+      SendActionAsync(
+          BuiltInFeeds.Input,
+          new InputDeviceAxisAction(device, axis, value),
+          cancellationToken);
 
   /// <summary>
   /// Closes the connection politely.
