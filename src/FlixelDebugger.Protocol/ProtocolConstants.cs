@@ -48,7 +48,7 @@ public static class ProtocolConstants
   public const ushort VersionMajor = 1;
 
   /// <summary>The protocol minor version. Minors may differ freely.</summary>
-  public const ushort VersionMinor = 1;
+  public const ushort VersionMinor = 2;
 
   /// <summary>The default port the app listens on.</summary>
   public const int DefaultPort = 6510;
@@ -265,6 +265,12 @@ public static class ProtocolConstants
 
       /// <summary>Clicks the center of an object's viewport box.</summary>
       public const byte ClickObject = 5;
+
+      /// <summary>Presses or releases a button of any input device.</summary>
+      public const byte DeviceButton = 6;
+
+      /// <summary>Moves an axis of any input device.</summary>
+      public const byte DeviceAxis = 7;
     }
   }
 }

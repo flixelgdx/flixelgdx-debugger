@@ -133,6 +133,8 @@ public abstract record ActionPayload
     A.Input.Scroll => InputScrollAction.Read(ref reader),
     A.Input.Text => InputTextAction.Read(ref reader),
     A.Input.ClickObject => InputClickObjectAction.Read(ref reader),
+    A.Input.DeviceButton => InputDeviceButtonAction.Read(ref reader),
+    A.Input.DeviceAxis => InputDeviceAxisAction.Read(ref reader),
     _ => null,
   };
 }

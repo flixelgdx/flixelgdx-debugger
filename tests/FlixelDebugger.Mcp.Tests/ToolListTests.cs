@@ -37,7 +37,8 @@ public class ToolListTests
     "list_panels", "read_panel", "close_panel", "panel_click", "panel_set", "panel_submit",
     "panel_row", "panel_edit", "panel_event", "screenshot", "list_textures",
     "get_thumbnail", "press_key", "key_down", "key_up", "click", "pointer", "scroll",
-    "click_object", "type_text",
+    "click_object", "type_text", "list_input_devices", "press_device_button",
+    "device_button_down", "device_button_up", "set_device_axis",
   ];
 
   [Fact(Timeout = 30000)]

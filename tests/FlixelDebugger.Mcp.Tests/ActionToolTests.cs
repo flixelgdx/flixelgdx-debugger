@@ -335,6 +335,103 @@ public class ActionToolTests
     Assert.Contains("does not support pointer input", noPointer, StringComparison.Ordinal);
   }
 
+  private static InputStatePayload Devices() => new(
+      InputSupport.Key | InputSupport.Devices,
+      [
+        new InputDevice(
+            "locked.panel",
+            InputDeviceState.Connected | InputDeviceState.Enabled,
+            17,
+            6,
+            [new InputCodeName(0, "A")],
+            []),
+        new InputDevice(
+            "midi",
+            InputDeviceState.Connected | InputDeviceState.Enabled | InputDeviceState.Injectable,
+            128,
+            1,
+            [new InputCodeName(36, "Kick")],
+            [new InputCodeName(0, "Volume")]),
+      ]);
+
+  [Fact(Timeout = 30000)]
+  public async Task DeviceToolsListAndPressAnyDevice()
+  {
+    await using var setup = await McpSetup.StartAsync();
+    await using var game = await ScriptedGame.ConnectAsync(setup.Server);
+    var session = await setup.Server.NextConnectedAsync();
+    await game.Data(ScriptedGame.Input, Devices());
+    await Deadline.UntilAsync(() => session.InputDevices.Count == 2);
+
+    var json = JsonDocument.Parse(await setup.TextAsync("list_input_devices")).RootElement;
+    var midi = json.GetProperty("devices")[1];
+    Assert.Equal("midi", midi.GetProperty("name").GetString());
+    Assert.True(midi.GetProperty("canPress").GetBoolean());
+    Assert.Equal(128, midi.GetProperty("buttonCount").GetInt32());
+    Assert.Equal(36, midi.GetProperty("buttons").GetProperty("Kick").GetInt32());
+    Assert.Equal(0, midi.GetProperty("axes").GetProperty("Volume").GetInt32());
+    Assert.False(json.GetProperty("devices")[0].GetProperty("canPress").GetBoolean());
+
+    await setup.TextAsync(
+        "press_device_button", new() { ["device"] = "midi", ["button"] = "kick" });
+    await setup.TextAsync(
+        "device_button_down", new() { ["device"] = "MIDI", ["button"] = "40" });
+    await setup.TextAsync(
+        "device_button_up", new() { ["device"] = "midi", ["button"] = "40" });
+    await setup.TextAsync(
+        "set_device_axis",
+        new() { ["device"] = "midi", ["axis"] = "volume", ["value"] = 0.5 });
+    await Deadline.UntilAsync(() => game.Actions.Count == 5);
+
+    Assert.Equal(
+        new ActionPayload[]
+        {
+          new InputDeviceButtonAction("midi", 36, true),
+          new InputDeviceButtonAction("midi", 36, false),
+          new InputDeviceButtonAction("midi", 40, true),
+          new InputDeviceButtonAction("midi", 40, false),
+          new InputDeviceAxisAction("midi", 0, 0.5f),
+        },
+        game.Actions.Select(a => a.Action).Take(5));
+  }
+
+  [Fact(Timeout = 30000)]
+  public async Task DeviceToolsGiveClearErrors()
+  {
+    await using var setup = await McpSetup.StartAsync();
+    await using var game = await ScriptedGame.ConnectAsync(setup.Server);
+    var session = await setup.Server.NextConnectedAsync();
+    await game.Data(ScriptedGame.Input, Devices());
+    await Deadline.UntilAsync(() => session.InputDevices.Count == 2);
+
+    var unknown = await setup.ErrorAsync(
+        "press_device_button", new() { ["device"] = "drums", ["button"] = "0" });
+    var noButton = await setup.ErrorAsync(
+        "press_device_button", new() { ["device"] = "midi", ["button"] = "snare" });
+    var locked = await setup.ErrorAsync(
+        "device_button_down", new() { ["device"] = "locked.panel", ["button"] = "A" });
+    var noAxis = await setup.ErrorAsync(
+        "set_device_axis", new() { ["device"] = "midi", ["axis"] = "pan", ["value"] = 1.0 });
+
+    Assert.Contains("Unknown input device 'drums'", unknown, StringComparison.Ordinal);
+    Assert.Contains("has no button 'snare'", noButton, StringComparison.Ordinal);
+    Assert.Contains("cannot be pressed", locked, StringComparison.Ordinal);
+    Assert.Contains("has no axis 'pan'", noAxis, StringComparison.Ordinal);
+  }
+
+  [Fact(Timeout = 30000)]
+  public async Task DeviceToolsNeedAGameThatSupportsThem()
+  {
+    await using var setup = await McpSetup.StartAsync();
+    await using var game = await ScriptedGame.ConnectAsync(setup.Server);
+    await setup.Server.NextConnectedAsync();
+    await game.Data(ScriptedGame.Input, new InputStatePayload(InputSupport.Key));
+
+    var error = await setup.ErrorAsync("list_input_devices");
+
+    Assert.Contains("does not support device input", error, StringComparison.Ordinal);
+  }
+
   [Fact(Timeout = 30000)]
   public async Task SaveToolsSendActions()
   {

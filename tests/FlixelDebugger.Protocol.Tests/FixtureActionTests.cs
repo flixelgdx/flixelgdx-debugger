@@ -294,6 +294,26 @@ public class FixtureActionTests
   }
 
   [Fact]
+  public void ActionInputDeviceButton()
+  {
+    var action = Fixture.Action<InputDeviceButtonAction>(
+        "action_input_device_button", 12, A.Input.DeviceButton);
+    Assert.Equal("midi", action.Device);
+    Assert.Equal(36, action.Button);
+    Assert.True(action.Down);
+  }
+
+  [Fact]
+  public void ActionInputDeviceAxis()
+  {
+    var action = Fixture.Action<InputDeviceAxisAction>(
+        "action_input_device_axis", 12, A.Input.DeviceAxis);
+    Assert.Equal("midi", action.Device);
+    Assert.Equal(1, action.Axis);
+    Assert.Equal(0.75f, action.Value);
+  }
+
+  [Fact]
   public void ActionInputClickObject()
   {
     var action = Fixture.Action<InputClickObjectAction>(

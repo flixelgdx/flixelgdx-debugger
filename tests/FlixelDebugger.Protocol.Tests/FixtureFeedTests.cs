@@ -345,5 +345,38 @@ public class FixtureFeedTests
     Assert.True(state.Scroll);
     Assert.True(state.Text);
     Assert.True(state.Touch);
+    Assert.False(state.DeviceInput);
+    Assert.Empty(state.Devices);
+  }
+
+  [Fact]
+  public void FeedInputDevices()
+  {
+    var state = Fixture.Payload<InputStatePayload>("feed_input_devices", 12);
+    Assert.True(state.Key);
+    Assert.True(state.DeviceInput);
+    Assert.Equal(2, state.Devices.Count);
+
+    var mouse = state.Devices[0];
+    Assert.Equal("flixel.mouse", mouse.Name);
+    Assert.True(mouse.Connected);
+    Assert.True(mouse.Enabled);
+    Assert.True(mouse.Injectable);
+    Assert.Equal(5, mouse.ButtonCount);
+    Assert.Equal(0, mouse.AxisCount);
+    Assert.Equal(new InputCodeName(1, "RIGHT"), mouse.ButtonNames[1]);
+    Assert.Empty(mouse.AxisNames);
+
+    var midi = state.Find("midi");
+    Assert.NotNull(midi);
+    Assert.False(midi.Enabled);
+    Assert.Equal(128, midi.ButtonCount);
+    Assert.Equal(2, midi.AxisCount);
+    Assert.Equal((ushort)36, midi.FindButton("kick"));
+    Assert.Equal((ushort)7, midi.FindButton("7"));
+    Assert.Null(midi.FindButton("128"));
+    Assert.Null(midi.FindButton("snare"));
+    Assert.Equal((ushort)1, midi.FindAxis(Fixture.Unicode));
+    Assert.Null(state.Find("missing"));
   }
 }
