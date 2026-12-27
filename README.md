@@ -10,6 +10,9 @@ tables, trees, property grids, graphs, canvases, and more) and runs all of their
 widgets, keeps them up to date, and tells the game what the person clicked or typed. A game can replace or
 redesign any built-in panel, or add new ones, without a new version of the app.
 
+New to the debugger? The **[FlixelGDX Debugger Handbook](handbook/README.md)** explains every part of the
+app step by step, from installing it and connecting a game to every built-in panel, phones, and AI agents.
+
 ## How a game connects
 
 The debugger is a WebSocket **server**. A FlixelGDX game running in debug mode is the **client** and
